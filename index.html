@@ -23,7 +23,9 @@ canvas{width:100%;height:180px;border:2px dashed #94a3b8;border-radius:12px;touc
 table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}td:first-child{width:42%;color:#555;font-weight:700;background:#f8fafc}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px;box-shadow:0 -2px 15px rgba(0,0,0,.12);z-index:8}
 .sticky button{width:100%;padding:16px;font-size:17px}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#111827;color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;z-index:20;display:none;box-shadow:0 4px 20px rgba(0,0,0,.3)}
 </style></head><body>
+<div id="toast"></div>
 <div id="drawer"><h2>Menu Admin</h2>
 <button onclick="menuAdmin('Semua')">📋 Semua Data</button>
 <button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses</button>
@@ -104,10 +106,11 @@ const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7
 let data=[],tab='Semua',tabStaff='Semua',authed=false,idleTimer=null;
 function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
 function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
-const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const rp=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
 const tgl=s=>String(s||'').slice(0,10);
 const angka=s=>Number(String(s||'').replace(/\D/g,''))||0;
 function formatRibu(el){let v=angka(el.value);el.value=v?v.toLocaleString('id-ID'):''}
+function showToast(t,ms){toast.textContent=t;toast.style.display='block';if(ms)setTimeout(()=>toast.style.display='none',ms)}
 function tempo(t,b){let d=new Date(t+'T00:00:00');let hari=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+Number(b));let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(hari,last));return d.toISOString().slice(0,10)}
 function periode(){let b=+bulan.value||1;return frekuensi.value=='Harian'?b*30:frekuensi.value=='Mingguan'?b*4:b}
 function hitung(){let p=angka(pinjam.value),bunga=getBunga(),t=p*(1+bunga/100),per=periode();
@@ -213,12 +216,20 @@ ttd.addEventListener('mousedown',e=>{drawing=true;let p=pos(e);ctx.beginPath();c
 ttd.addEventListener('mousemove',e=>{if(!drawing)return;adaTTD=true;let p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke()});
 ttd.addEventListener('mouseup',()=>drawing=false);
 function hapusTTD(){ctx.clearRect(0,0,600,300);adaTTD=false}
-function bacaFoto(el){return new Promise(res=>{let f=el.files[0];if(!f)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,1000/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};img.src=URL.createObjectURL(f)})}
-async function kirim(){btnKirim.disabled=true;btnKirim.textContent='Mengirim... jangan klik lagi';
+function bacaFoto(file){return new Promise(res=>{if(!file)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,1000/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};img.src=URL.createObjectURL(file)})}
+function kirim(){
 let total=hitung(),per=periode();
-let body={action:'tambah',nama:nama.value,nik:nik.value,fotoKtp:await bacaFoto(fotoKtp),fotoNasabah:await bacaFoto(fotoNasabah),alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:total/per,tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:adaTTD?ttd.toDataURL('image/jpeg',.8):''};
+let body={action:'tambah',nama:nama.value,nik:nik.value,alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:Math.round(total/per),tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:adaTTD?ttd.toDataURL('image/jpeg',.8):''};
+let fKtp=fotoKtp.files[0],fNasabah=fotoNasabah.files[0];
+hapusTTD();tutupForm();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
+(async()=>{
+try{
+body.fotoKtp=await bacaFoto(fKtp);
+body.fotoNasabah=await bacaFoto(fNasabah);
 await fetch(API,{method:'POST',body:JSON.stringify(body)});
-alert('Pengajuan terkirim, menunggu persetujuan Admin');
-btnKirim.disabled=false;btnKirim.textContent='Kirim Pengajuan';hapusTTD();tutupForm()}
+showToast('✅ Pengajuan terkirim',4000);load();
+}catch(e){showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000)}
+})();
+}
 tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
 </script></body></html>
