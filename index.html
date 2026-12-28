@@ -11,19 +11,17 @@
 .red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#777;font-size:14px}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
 label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0}
-.ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.wa{background:#22c55e;color:#fff}.grey{background:#e2e8f0}
+.ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.grey{background:#e2e8f0}
 h3{margin:18px 0 4px;color:#2563eb}.lock{text-align:center;padding:30px 16px}.lock input{font-size:22px;text-align:center;letter-spacing:6px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 #drawer{position:fixed;left:0;top:0;bottom:0;width:250px;background:#fff;z-index:9;padding:18px;box-shadow:2px 0 20px rgba(0,0,0,.2);display:none}
 #drawer button{display:block;width:100%;text-align:left;padding:13px;border:0;background:#f8fafc;border-radius:10px;margin:6px 0;font-weight:700}
 #burger{position:absolute;left:14px;top:14px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;display:none}
-.top .judul{margin-left:52px}
-canvas{width:100%;height:180px;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff}
-.small{font-size:13px;padding:8px 10px}
+.top .judul{margin-left:52px}.small{font-size:13px;padding:8px 10px}
 table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}td:first-child{width:42%;color:#555;font-weight:700;background:#f8fafc}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px;box-shadow:0 -2px 15px rgba(0,0,0,.12);z-index:8}
 .sticky button{width:100%;padding:16px;font-size:17px}
-#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#111827;color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;z-index:20;display:none;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#111827;color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;z-index:20;display:none}
 </style></head><body>
 <div id="toast"></div>
 <div id="drawer"><h2>Menu Admin</h2>
@@ -52,8 +50,6 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <h3>Data Pribadi Sesuai KTP</h3>
 <label>Nama Lengkap</label><input id="nama">
 <label>No. KTP / NIK</label><input id="nik" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'').slice(0,16)">
-<label>Foto KTP</label><input id="fotoKtp" type="file" accept="image/*">
-<label>Foto Nasabah</label><input id="fotoNasabah" type="file" accept="image/*">
 <label>Alamat KTP (Jalan / Dusun)</label><input id="jalan">
 <div class="row"><div><label>RT</label><input id="rt" inputmode="numeric"></div><div><label>RW</label><input id="rw" inputmode="numeric"></div></div>
 <label>Kelurahan / Desa</label><input id="kel">
@@ -77,10 +73,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 </div></div>
 
 <div id="previewStaff" style="display:none"><div class="card"><h2>Cek Data Pengajuan</h2><div id="isiPreview"></div>
-<h3>Tanda Tangan Nasabah</h3>
-<canvas id="ttd" width="600" height="300"></canvas>
-<button class="btn grey small" onclick="hapusTTD()">Hapus TTD</button>
-</div><div class="sticky"><button class="btn ok" id="btnKirim" onclick="kirim()">Kirim Pengajuan</button></div></div>
+<div class="muted">Tanda tangan nanti di Surat Perjanjian setelah di-print ya</div>
+</div><div class="sticky"><button class="btn ok" onclick="kirim()">Kirim Pengajuan</button></div></div>
 </div>
 
 <div id="admin" style="display:none">
@@ -137,14 +131,13 @@ function kartu(x,adminMode){return `<div class="card"><span class="badge ${nungg
 <b>${x.nomor||'-'}</b> • <b style="font-size:18px">${x.nama}</b>
 <div class="muted">${x.frekuensi||x.jenis||''} • ${tgl(x.tanggal)} • Tempo ${tgl(x.tempo)}</div>
 <div>NIK: ${x.nik||'-'}</div>
-<div>${x.fotoKtp?`<a href="${x.fotoKtp}" target="_blank">Lihat Foto KTP</a>`:''} ${x.fotoNasabah?`• <a href="${x.fotoNasabah}" target="_blank">Lihat Foto Nasabah</a>`:''} ${x.ttd?`• <a href="${x.ttd}" target="_blank">Lihat TTD</a>`:''}</div>
 <div>Alamat KTP: ${x.alamatKtp||'-'}</div><div>Domisili: ${x.domisili||'-'}</div>
 <div>Pekerjaan: ${x.pekerjaan||'-'} di ${x.tempat||'-'}</div><div>Penghasilan: ${rp(x.penghasilan)}/bulan</div>
 <div>Pinjam: <b>${rp(x.pinjam)}</b> • Bunga ${x.bunga||0}% • Total: <b>${rp(x.total)}</b></div>
 <div>Angsuran: ${rp(x.angsuran)} • Sisa: <span class="${x.sisa>0?'red':'green'}">${rp(x.sisa)}</span></div>
 ${x.status=='Ditolak'?`<div class="red">Alasan ditolak: ${x.alasan||'-'}</div><div class="muted">Data ini tidak bisa diubah, bikin pengajuan baru ya</div>`:''}
 <button class="btn grey" onclick="printSurat(${x.row})">🖨️ Print Surat Perjanjian</button>
-${adminMode&&x.status=='Menunggu'?`<div class="muted">Cek dulu Foto KTP & Foto Nasabah sebelum approve</div><button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="tolak(${x.row})">Tolak</button>`:''}
+${adminMode&&x.status=='Menunggu'?`<button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="tolak(${x.row})">Tolak</button>`:''}
 ${adminMode&&x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="act('bayar',${x.row})">Bayar Angsuran</button>`:''}
 </div>`}
 function renderStaff(){s1.textContent=data.filter(x=>x.status=='Menunggu').length;s2.textContent=data.filter(x=>x.status=='Disetujui').length;s3.textContent=data.filter(nunggak).length;
@@ -207,29 +200,13 @@ isiPreview.innerHTML=`<table>
 <tr><td>Jatuh Tempo</td><td>${tempo(tanggal.value,bulan.value||1)}</td></tr>
 </table>`;
 formStaff.style.display='none';previewStaff.style.display='block';window.scrollTo(0,0)}
-let drawing=false,adaTTD=false,ctx=ttd.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';
-function pos(e){let r=ttd.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*600/r.width,(t.clientY-r.top)*300/r.height]}
-ttd.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1])});
-ttd.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;adaTTD=true;let p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke()});
-ttd.addEventListener('touchend',()=>drawing=false);
-ttd.addEventListener('mousedown',e=>{drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1])});
-ttd.addEventListener('mousemove',e=>{if(!drawing)return;adaTTD=true;let p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke()});
-ttd.addEventListener('mouseup',()=>drawing=false);
-function hapusTTD(){ctx.clearRect(0,0,600,300);adaTTD=false}
-function bacaFoto(file){return new Promise(res=>{if(!file)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,1000/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};img.src=URL.createObjectURL(file)})}
 function kirim(){
 let total=hitung(),per=periode();
-let body={action:'tambah',nama:nama.value,nik:nik.value,alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:Math.round(total/per),tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:adaTTD?ttd.toDataURL('image/jpeg',.8):''};
-let fKtp=fotoKtp.files[0],fNasabah=fotoNasabah.files[0];
-hapusTTD();tutupForm();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
-(async()=>{
-try{
-body.fotoKtp=await bacaFoto(fKtp);
-body.fotoNasabah=await bacaFoto(fNasabah);
-await fetch(API,{method:'POST',body:JSON.stringify(body)});
-showToast('✅ Pengajuan terkirim',4000);load();
-}catch(e){showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000)}
-})();
+let body={action:'tambah',nama:nama.value,nik:nik.value,fotoKtp:'',fotoNasabah:'',alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:Math.round(total/per),tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:''};
+tutupForm();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
+fetch(API,{method:'POST',body:JSON.stringify(body)})
+.then(()=>{showToast('✅ Pengajuan terkirim',4000);load()})
+.catch(()=>showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000));
 }
 tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
 </script></body></html>
