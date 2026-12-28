@@ -3,56 +3,73 @@
 <title>NosakBid</title><style>
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f1f5f9}
 .top{background:#2563eb;color:#fff;padding:18px 16px 20px;border-radius:0 0 28px 28px}.top h1{margin:0;font-size:30px}
-.stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:#2f7bff;text-align:center;padding:12px;border-radius:14px}.stat b{font-size:22px;display:block}
-.mode,.tabs{display:flex;gap:8px;padding:12px 14px 0}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:800}
+.stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:#2f7bff;text-align:center;padding:12px;border-radius:16px}
+.mode,.tabs{display:flex;gap:8px;padding:12px 14px 0}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:700}
 .active{outline:3px solid #2563eb}.blue{background:#2563eb!important;color:#fff}
 .card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}.nunggak{background:#ffe4e6;color:#e11d48}
 .red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#777;font-size:14px}
-input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700}
-.row{display:flex;gap:10px;margin-top:12px}.hidden{display:none!important}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0}
+.ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.wa{background:#22c55e;color:#fff}.grey{background:#e2e8f0}
+h3{margin:18px 0 4px;color:#2563eb}
 </style></head><body>
-<div class="top"><h1>NosakBid</h1><small id="who">ADMIN</small>
-<div class="stats"><div class="stat"><b id="c1">0</b><span>Nasabah</span></div><div class="stat"><b id="c2">0</b><span>Pinjaman Aktif</span></div><div class="stat"><b id="c3">0</b><span>Nunggak</span></div></div></div>
-
-<div class="mode"><button id="mStaff" onclick="setMode('staff')">Mode Staff</button><button id="mAdmin" class="active" onclick="setMode('admin')">Mode Admin</button></div>
-
-<div id="adminArea">
-<div class="tabs"><button id="tNas" class="active" onclick="showTab('nasabah')">Data Nasabah</button><button id="tPin" onclick="showTab('pinjaman')">Pinjaman</button><button id="tSet" onclick="showTab('setuju')">Persetujuan <span id="badgeSet"></span></button></div>
-<div id="viewNasabah"></div><div id="viewPinjaman" class="hidden"></div><div id="viewSetuju" class="hidden"></div>
-<button class="btn blue" style="margin:0 14px;width:calc(100% - 28px)" onclick="loadData()">↻ Refresh Data</button>
-</div>
-
-<div id="staffArea" class="hidden"><div class="card"><h3>Pengajuan Pinjaman</h3>
-<input id="fNama" placeholder="Nama nasabah"><input id="fHp" placeholder="Nomor HP">
-<input id="fPinjam" type="number" placeholder="Jumlah pinjam, contoh 500000">
-<label>Tanggal Pengajuan</label><input id="fTanggal" type="date">
-<label>Jatuh Tempo Selama</label><select id="fBulan"><option value="1">1 Bulan</option><option value="2">2 Bulan</option><option value="3">3 Bulan</option><option value="6">6 Bulan</option><option value="10">10 Bulan</option><option value="12">12 Bulan</option></select>
-<div class="muted" id="preview"></div>
-<button class="btn blue" style="width:100%;padding:14px;margin-top:10px" onclick="kirim()">Kirim Pengajuan</button>
+<div class="top"><h1>NosakBid</h1><div>Pinjaman Harian & Bulanan</div>
+<div class="stats"><div class="stat"><b id="s1">0</b><br><small>Pengajuan</small></div><div class="stat"><b id="s2">0</b><br><small>Aktif</small></div><div class="stat"><b id="s3">0</b><br><small>Nunggak</small></div></div></div>
+<div class="mode"><button id="mAdmin" class="active" onclick="setMode('admin')">Mode Admin</button><button id="mStaff" onclick="setMode('staff')">Mode Staff</button></div>
+<div id="admin">
+<div class="tabs"><button onclick="setTab('Semua',this)" class="blue">Semua</button><button onclick="setTab('Menunggu',this)">Menunggu</button><button onclick="setTab('Disetujui',this)">Aktif</button><button onclick="setTab('Nunggak',this)">Nunggak</button></div>
+<div id="list"></div></div>
+<div id="staff" style="display:none"><div class="card"><h2>Form Pengajuan Baru</h2>
+<h3>Data Pribadi</h3>
+<label>Nama Lengkap</label><input id="nama">
+<label>No. KTP / NIK</label><input id="nik" inputmode="numeric">
+<label>Foto KTP</label><input id="foto" type="file" accept="image/*">
+<label>No. HP / WA</label><input id="hp" inputmode="tel" placeholder="08xxxxxxxxxx">
+<label>Alamat</label><textarea id="alamat"></textarea>
+<h3>Data Pekerjaan</h3>
+<label>Pekerjaan</label><input id="pekerjaan">
+<label>Nama Tempat Kerja / Usaha</label><input id="tempat">
+<label>Penghasilan per Bulan (Rp)</label><input id="penghasilan" type="number">
+<h3>Data Pinjaman</h3>
+<label>Jenis Pinjaman</label><select id="jenis"><option>Bulanan</option><option>Harian</option></select>
+<label>Jumlah Pinjam (Rp)</label><input id="pinjam" type="number" oninput="hitung()">
+<label>Tanggal Pengajuan</label><input id="tanggal" type="date" onchange="hitung()">
+<label>Jatuh Tempo (berapa bulan)</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
+<div id="info" class="muted"></div>
+<button class="btn ok" style="width:100%;padding:15px" onclick="kirim()">Kirim Pengajuan</button>
 </div></div>
-
 <script>
-const API="https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec";
-let data=[];
-const rp=n=>"Rp "+Number(n||0).toLocaleString('id-ID');
-document.getElementById('fTanggal').value=new Date().toISOString().slice(0,10);
-function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-document.getElementById('fTanggal').value=fmt(new Date());
-function tempoDari(tanggal,bulan){let d=new Date(tanggal+"T00:00:00");d.setMonth(d.getMonth()+Number(bulan));return fmt(d)}document.getElementById('fTanggal').onchange=preview;document.getElementById('fBulan').onchange=preview;preview();
-function setMode(m){document.getElementById('staffArea').classList.toggle('hidden',m!=='staff');document.getElementById('adminArea').classList.toggle('hidden',m!=='admin');document.getElementById('mStaff').classList.toggle('active',m==='staff');document.getElementById('mAdmin').classList.toggle('active',m==='admin');document.getElementById('who').innerText=m.toUpperCase();if(m==='admin')loadData()}
-function showTab(n){['Nasabah','Pinjaman','Setuju'].forEach(x=>document.getElementById('view'+x).classList.add('hidden'));document.getElementById('view'+(n=='nasabah'?'Nasabah':n=='pinjaman'?'Pinjaman':'Setuju')).classList.remove('hidden');document.getElementById('tNas').classList.toggle('active',n=='nasabah');document.getElementById('tPin').classList.toggle('active',n=='pinjaman');document.getElementById('tSet').classList.toggle('active',n=='setuju')}
-async function post(d){await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)})}
-async function kirim(){let nama=fNama.value,pinjam=Number(fPinjam.value),tanggal=fTanggal.value,bulan=Number(fBulan.value);if(!nama||!pinjam||!tanggal)return alert('Isi nama, jumlah, tanggal dulu bes');let total=Math.round(pinjam*1.1);await post({action:'tambah',tanggal,nama,hp:fHp.value,pinjam,total,bulan,tempo:tempoDari(tanggal,bulan),jenis:'Bulanan',angsuran:Math.round(total/bulan)});alert('Pengajuan terkirim, menunggu persetujuan admin');fNama.value=fHp.value=fPinjam.value=''}
-function isNunggak(d){let t=new Date();t.setHours(0,0,0,0);return d.tempo&&t>new Date(String(d.tempo).slice(0,10)+"T00:00:00")&&Number(d.sisa)>0}
-async function loadData(){try{data=await(await fetch(API)).json()}catch(e){alert('Gagal ambil data, cek internet')}render()}
-function card(d,btns){return `<div class="card"><span class="badge ${isNunggak(d)?'nunggak':''}">${isNunggak(d)?'Nunggak':d.status}</span><h3 style="margin:0">${d.nama}</h3><div class="muted">${d.hp} • Pengajuan: ${String(d.tanggal).slice(0,10)}</div><div>Pinjam: ${rp(d.pinjam)} • Total: ${rp(d.total)}</div><div>Sisa: <span class="red">${rp(d.sisa)}</span> • Angsuran: ${rp(d.angsuran)} / bulan</div><div>Lama: ${d.bulan} bulan • Jatuh tempo: <b>${String(d.tempo).slice(0,10)}</b> ${isNunggak(d)?'<span class="red">Udah lewat</span>':'<span class="green">Belum jatuh tempo</span>'}</div>${btns}</div>`}
-function render(){let ok=data.filter(d=>d.status=='Disetujui'),wait=data.filter(d=>d.status=='Menunggu');
-c1.innerText=ok.length;c2.innerText=ok.filter(d=>d.sisa>0).length;c3.innerText=ok.filter(isNunggak).length;badgeSet.innerText=wait.length?`(${wait.length})`:'';
-viewNasabah.innerHTML=ok.map(d=>card(d,'')).join('')||'<div class="card">Belum ada nasabah disetujui</div>';
-viewPinjaman.innerHTML=ok.map(d=>card(d,`<div class="row"><button class="btn" style="background:#dcfce7;color:#15803d" onclick="aksi('bayar',${d.row})">Udah Bayar 1x</button></div>`)).join('')||'<div class="card">Belum ada pinjaman</div>';
-viewSetuju.innerHTML=wait.map(d=>card(d,`<div class="row"><button class="btn blue" onclick="aksi('approve',${d.row})">✓ Setujui</button><button class="btn" style="background:#ffe4e6;color:#e11d48" onclick="aksi('tolak',${d.row})">✕ Tolak</button></div>`)).join('')||'<div class="card">Tidak ada pengajuan menunggu</div>'}
-async function aksi(action,row){await post({action,row});loadData()}
-loadData();
+const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
+let data=[],tab='Semua';
+const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const tgl=s=>String(s).slice(0,10);
+function tempo(t,b){let d=new Date(t+'T00:00:00');let hari=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+Number(b));let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(hari,last));return d.toISOString().slice(0,10)}
+function hitung(){let p=+pinjam.value||0,b=+bulan.value||1,t=p*1.2;info.innerHTML='Total bayar: <b>'+rp(t)+'</b><br>Angsuran/bulan: <b>'+rp(t/b)+'</b><br>Jatuh tempo: <b>'+tempo(tanggal.value,b)+'</b>';return t}
+function setMode(m){admin.style.display=m=='admin'?'block':'none';staff.style.display=m=='staff'?'block':'none';mAdmin.className=m=='admin'?'active':'';mStaff.className=m=='staff'?'active':'';if(m=='admin')load()}
+function setTab(t,el){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.className='');el.className='blue';render()}
+async function load(){list.innerHTML='<div class="card">Memuat...</div>';data=await(await fetch(API)).json();render()}
+function nunggak(x){return x.status=='Disetujui'&&tgl(x.tempo)<new Date().toISOString().slice(0,10)&&x.sisa>0}
+function render(){
+s1.textContent=data.filter(x=>x.status=='Menunggu').length;s2.textContent=data.filter(x=>x.status=='Disetujui').length;s3.textContent=data.filter(nunggak).length;
+let f=data.filter(x=>tab=='Semua'||(tab=='Nunggak'?nunggak(x):x.status==tab));
+list.innerHTML=f.length?f.map(x=>`<div class="card"><span class="badge ${nunggak(x)?'nunggak':''}">${nunggak(x)?'Nunggak':x.status}</span><b style="font-size:19px">${x.nama}</b>
+<div class="muted">${x.jenis} • ${tgl(x.tanggal)} • Tempo ${tgl(x.tempo)}</div>
+<div>NIK: ${x.nik||'-'} ${x.foto?`• <a href="${x.foto}" target="_blank">Lihat Foto KTP</a>`:''}</div>
+<div>Alamat: ${x.alamat||'-'}</div>
+<div>Pekerjaan: ${x.pekerjaan||'-'} di ${x.tempat||'-'}</div>
+<div>Penghasilan: ${rp(x.penghasilan)}/bulan</div>
+<div>Pinjam: <b>${rp(x.pinjam)}</b> • Total: <b>${rp(x.total)}</b></div>
+<div>Angsuran: ${rp(x.angsuran)} • Sisa: <span class="${x.sisa>0?'red':'green'}">${rp(x.sisa)}</span></div>
+${x.status=='Menunggu'?`<button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="act('tolak',${x.row})">Tolak</button>`:''}
+${x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="act('bayar',${x.row})">Bayar Angsuran</button>`:''}
+<a href="https://wa.me/62${String(x.hp).replace(/^0/,'')}" target="_blank"><button class="btn wa">WA</button></a></div>`).join(''):'<div class="card">Belum ada data</div>'}
+async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});load()}
+function bacaFoto(){return new Promise(res=>{let f=foto.files[0];if(!f)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,1000/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};img.src=URL.createObjectURL(f)})}
+async function kirim(){
+if(!nama.value||!nik.value||!hp.value||!pinjam.value)return alert('Nama, NIK, HP, Jumlah wajib diisi bes');
+let total=hitung(),b=+bulan.value||1;
+let body={action:'tambah',nama:nama.value,nik:nik.value,foto:await bacaFoto(),hp:hp.value,alamat:alamat.value,pekerjaan:pekerjaan.value,tempat:tempat.value,penghasilan:+penghasilan.value||0,jenis:jenis.value,pinjam:+pinjam.value,total:total,angsuran:total/b,tanggal:tanggal.value,bulan:b,tempo:tempo(tanggal.value,b)};
+await fetch(API,{method:'POST',body:JSON.stringify(body)});alert('Pengajuan terkirim, menunggu persetujuan Admin');setMode('admin')}
+tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
 </script></body></html>
