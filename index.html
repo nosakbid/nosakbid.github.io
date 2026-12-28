@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NosakBid - Simpan Pinjam</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="bg-slate-100">
+<!-- LOGIN -->
+<div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+<div class="bg-white w-full max-w-sm rounded-2xl shadow p-6">
+<h1 class="text-3xl font-black text-blue-700">NosakBid</h1>
+<p class="text-sm text-slate-500">Sistem Simpan Pinjam Nasabah</p>
+<input id="email" class="w-full border rounded-xl p-3 mt-5" placeholder="Email" value="admin@nosakbid.com">
+<input id="pass" type="password" class="w-full border rounded-xl p-3 mt-3" placeholder="Password" value="admin123">
+<button onclick="login()" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-4 font-bold">Masuk</button>
+<p class="text-xs mt-3 text-slate-400 text-center">Contoh: admin@nosakbid.com / admin123<br>staff1@nosakbid.com / staff123</p>
+</div></div>
+
+<!-- APP -->
+<div id="appPage" class="hidden max-w-md mx-auto pb-24">
+<div class="bg-blue-700 text-white p-5 rounded-b-3xl">
+<div class="flex justify-between"><div><h1 class="text-2xl font-black">NosakBid</h1><p id="roleText" class="text-xs opacity-80"></p></div><button onclick="logout()" class="bg-white/20 px-3 py-1 rounded-lg text-sm">Keluar</button></div>
+<div class="grid grid-cols-3 gap-2 mt-4 text-center">
+<div class="bg-white/15 rounded-xl p-2"><p class="text-xl font-bold" id="totalNasabah">0</p><p class="text-[11px]">Nasabah</p></div>
+<div class="bg-white/15 rounded-xl p-2"><p class="text-xl font-bold" id="totalPinjaman">0</p><p class="text-[11px]">Pinjaman Aktif</p></div>
+<div class="bg-white/15 rounded-xl p-2"><p class="text-xl font-bold" id="totalNunggak">0</p><p class="text-[11px]">Nunggak</p></div>
+</div></div>
+
+<div class="p-4">
+<div class="flex gap-2">
+<button onclick="showTab('nasabah')" class="flex-1 bg-white py-2 rounded-xl font-bold shadow">Nasabah</button>
+<button onclick="showTab('pinjaman')" class="flex-1 bg-white py-2 rounded-xl font-bold shadow">Pinjaman</button>
+<button onclick="showTab('tambah')" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-bold shadow">+ Tambah</button>
+</div>
+
+<!-- TAB TAMBAH -->
+<div id="tab-tambah" class="bg-white rounded-2xl shadow p-4 mt-4">
+<h2 class="font-bold">Tambah Nasabah Baru</h2>
+<div class="border-2 border-dashed rounded-xl p-3 text-center mt-3">
+<img id="preview" class="hidden w-full rounded-lg mb-2">
+<label class="bg-blue-600 text-white px-4 py-2 rounded-lg inline-block cursor-pointer text-sm">📷 Buka Kamera<input type="file" id="ktpInput" accept="image/*" capture="environment" class="hidden"></label>
+<label class="bg-slate-200 px-4 py-2 rounded-lg inline-block cursor-pointer text-sm ml-1">🖼️ Galeri<input type="file" id="ktpInput2" accept="image/*" class="hidden"></label>
+<p id="status" class="text-xs mt-2 text-slate-500">Foto KTP -> otomatis keisi -> bisa diedit</p>
+</div>
+<input id="nik" class="w-full border rounded-lg p-2 mt-3" placeholder="NIK (otomatis dari KTP)">
+<input id="nama" class="w-full border rounded-lg p-2 mt-2" placeholder="Nama Lengkap">
+<input id="ttl" class="w-full border rounded-lg p-2 mt-2" placeholder="Tempat / Tgl Lahir">
+<textarea id="alamat" class="w-full border rounded-lg p-2 mt-2" placeholder="Alamat"></textarea>
+<input id="hp" class="w-full border rounded-lg p-2 mt-2" placeholder="No HP / WA">
+<input id="jumlah" type="number" class="w-full border rounded-lg p-2 mt-2" placeholder="Jumlah Pinjaman Rp">
+<select id="tenorType" class="w-full border rounded-lg p-2 mt-2">
+<option value="Harian">Angsuran Harian</option>
+<option value="Mingguan">Angsuran Mingguan</option>
+<option value="Bulanan" selected>Angsuran Bulanan</option>
+</select>
+<input id="tenor" type="number" class="w-full border rounded-lg p-2 mt-2" placeholder="Tenor, misal: 10 (x bayar)">
+<div class="bg-yellow-50 p-3 rounded-lg mt-2 text-sm">Bunga: <b>10%</b> (bisa diubah di coding)<br><span id="hitung">Total kembali: -</span></div>
+<button onclick="simpan()" class="w-full bg-green-600 text-white py-3 rounded-xl mt-3 font-bold">Simpan Nasabah</button>
+</div>
+
+<!-- TAB NASABAH -->
+<div id="tab-nasabah" class="hidden mt-4 space-y-3"><div id="listNasabah"></div></div>
+<!-- TAB PINJAMAN -->
+<div id="tab-pinjaman" class="hidden mt-4 space-y-3"><div id="listPinjaman"></div></div>
+</div></div>
+
+<script>
+let users={ "admin@nosakbid.com":{pass:"admin123",role:"ADMIN"}, "staff1@nosakbid.com":{pass:"staff123",role:"STAFF 1"}, "staff2@nosakbid.com":{pass:"staff123",role:"STAFF 2"} };
+let data=JSON.parse(localStorage.getItem('nosakbid')||'[]');
+let currentUser="";
+function login(){ let e=document.getElementById('email').value, p=document.getElementById('pass').value; if(users[e]&&users[e].pass===p){ currentUser=e; document.getElementById('roleText').innerText=users[e].role+" - "+e; document.getElementById('loginPage').classList.add('hidden'); document.getElementById('appPage').classList.remove('hidden'); render(); showTab('nasabah'); } else alert('Email / password salah bes'); }
+function logout(){ location.reload(); }
+function showTab(t){ ['nasabah','pinjaman','tambah'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); }
+function render(){ document.getElementById('totalNasabah').innerText=data.length; document.getElementById('totalPinjaman').innerText=data.filter(d=>d.sisa>0).length; document.getElementById('totalNunggak').innerText=data.filter(d=>d.sisa>0).length;
+let html=''; data.forEach((d,i)=>{ html+=`<div class="bg-white p-4 rounded-2xl shadow"><div class="flex justify-between"><b>${d.nama||'-'}</b><span class="text-xs bg-blue-100 px-2 py-1 rounded">${d.tenorType}</span></div><p class="text-xs text-slate-500">${d.nik||''} • ${d.hp||''}</p><p class="text-sm mt-1">Pinjam: Rp ${Number(d.jumlah).toLocaleString('id-ID')} • Total kembali: Rp ${Number(d.total).toLocaleString('id-ID')}</p><p class="text-sm">Sisa: <b class="text-red-600">Rp ${Number(d.sisa).toLocaleString('id-ID')}</b> • Angsuran: Rp ${Number(d.cicilan).toLocaleString('id-ID')} / ${d.tenorType}</p><button onclick="bayar(${i})" class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm mt-2">Udah Bayar 1x</button> <button onclick="hapus(${i})" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg text-sm mt-2">Hapus</button></div>`; });
+document.getElementById('listNasabah').innerHTML=html||'<p class="text-center text-slate-400">Belum ada nasabah</p>';
+document.getElementById('listPinjaman').innerHTML=html||'<p class="text-center text-slate-400">Belum ada pinjaman</p>';
+}
+function bayar(i){ if(data[i].sisa<=0) return alert('Lunas!'); data[i].sisa-=data[i].cicilan; if(data[i].sisa<0) data[i].sisa=0; localStorage.setItem('nosakbid',JSON.stringify(data)); render(); alert('Angsuran dicatat! Sisa: Rp '+data[i].sisa.toLocaleString('id-ID')); }
+function hapus(i){ if(currentUser!=='admin@nosakbid.com') return alert('Cuma ADMIN yang bisa hapus bes'); if(confirm('Hapus nasabah ini?')){ data.splice(i,1); localStorage.setItem('nosakbid',JSON.stringify(data)); render(); } }
+function simpan(){ let jumlah=Number(document.getElementById('jumlah').value||0); let tenor=Number(document.getElementById('tenor').value||1); let total=jumlah*1.10; let cicilan=Math.ceil(total/tenor); let obj={nik:document.getElementById('nik').value,nama:document.getElementById('nama').value,ttl:document.getElementById('ttl').value,alamat:document.getElementById('alamat').value,hp:document.getElementById('hp').value,jumlah,tenorType:document.getElementById('tenorType').value,total,cicilan,sisa:total}; data.push(obj); localStorage.setItem('nosakbid',JSON.stringify(data)); render(); showTab('nasabah'); alert('Nasabah tersimpan! Total kembali Rp '+total.toLocaleString('id-ID')+' • Cicilan Rp '+cicilan.toLocaleString('id-ID')+' / '+obj.tenorType); }
+document.getElementById('jumlah').addEventListener('input',hitung); document.getElementById('tenor').addEventListener('input',hitung);
+function hitung(){ let j=Number(document.getElementById('jumlah').value||0), t=Number(document.getElementById('tenor').value||1); if(j&&t) document.getElementById('hitung').innerText='Total kembali: Rp '+(j*1.10).toLocaleString('id-ID')+' • Cicilan: Rp '+Math.ceil(j*1.10/t).toLocaleString('id-ID'); }
+async function ocr(file){ const url=URL.createObjectURL(file); document.getElementById('preview').src=url; document.getElementById('preview').classList.remove('hidden'); document.getElementById('status').innerText='Lagi baca KTP... 5-10 detik...'; try{ const {data:{text}}=await Tesseract.recognize(file,'ind'); let m=text.match(/\d{16}/); if(m) document.getElementById('nik').value=m[0]; document.getElementById('status').innerText='Selesai! Cek & edit kalau ada yang salah ya bes'; }catch(e){ document.getElementById('status').innerText='Gagal baca, isi manual aja'; } }
+document.getElementById('ktpInput').addEventListener('change',e=>ocr(e.target.files[0]));
+document.getElementById('ktpInput2').addEventListener('change',e=>ocr(e.target.files[0]));
+</script>
+</body>
+</html>
