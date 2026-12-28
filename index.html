@@ -1,91 +1,136 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NosakBid - Simpan Pinjam</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NosakBid</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}
+body{margin:0;background:#f1f5f9;color:#111}
+.top{background:#2563eb;color:#fff;padding:18px 16px 22px;border-radius:0 0 28px 28px}
+.top h1{margin:0;font-size:30px}
+.top small{opacity:.9}
+.top .logout{float:right;background:#3b82f6;border:0;color:#fff;padding:10px 14px;border-radius:10px;font-size:16px}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stat{flex:1;background:#2f7bff;text-align:center;padding:12px 4px;border-radius:14px}
+.stat b{font-size:22px;display:block}
+.stat span{font-size:13px}
+.tabs{display:flex;gap:8px;padding:14px}
+.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.tabs button.active{outline:3px solid #2563eb}
+.tabs button.blue{background:#2563eb;color:#fff}
+.card{background:#fff;margin:0 14px 14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h3{margin:0;font-size:19px}
+.muted{color:#777;font-size:14px;margin:4px 0 8px}
+.badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}
+.badge.nunggak{background:#ffe4e6;color:#e11d48}
+.red{color:#e11d48;font-weight:800}
+.green{color:#15803d;font-weight:800}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{border:0;padding:10px 14px;border-radius:10px;font-weight:700;font-size:15px}
+.btn-green{background:#dcfce7;color:#15803d}
+.btn-pink{background:#ffe4e6;color:#e11d48}
+.btn-blue{background:#2563eb;color:#fff;width:100%;padding:14px}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
+label{font-size:13px;font-weight:700;color:#555}
+.hidden{display:none!important}
+.detail{background:#f8fafc;padding:12px;border-radius:12px;margin-top:12px;font-size:14px;line-height:1.6}
+</style>
 </head>
-<body class="bg-slate-100">
-<!-- LOGIN -->
-<div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
-<div class="bg-white w-full max-w-sm rounded-2xl shadow p-6">
-<h1 class="text-3xl font-black text-blue-700">NosakBid</h1>
-<p class="text-sm text-slate-500">Sistem Simpan Pinjam Nasabah</p>
-<input id="email" class="w-full border rounded-xl p-3 mt-5" placeholder="Email" value="admin@nosakbid.com">
-<input id="pass" type="password" class="w-full border rounded-xl p-3 mt-3" placeholder="Password" value="admin123">
-<button onclick="login()" class="w-full bg-blue-600 text-white py-3 rounded-xl mt-4 font-bold">Masuk</button>
-<p class="text-xs mt-3 text-slate-400 text-center">Contoh: admin@nosakbid.com / admin123<br>staff1@nosakbid.com / staff123</p>
-</div></div>
-
-<!-- APP -->
-<div id="appPage" class="hidden max-w-md mx-auto pb-24">
-<div class="bg-blue-700 text-white p-5 rounded-b-3xl">
-<div class="flex justify-between"><div><h1 class="text-2xl font-black">NosakBid</h1><p id="roleText" class="text-xs opacity-80"></p></div><button onclick="logout()" class="bg-white/20 px-3 py-1 rounded-lg text-sm">Keluar</button></div>
-<div class="grid grid-cols-3 gap-2 mt-4 text-center">
-<div class="bg-white/15 rounded-xl p-2"><p class="text-xl font-bold" id="totalNasabah">0</p><p class="text-[11px]">Nasabah</p></div>
-<div class="bg-white/15 rounded-xl p-2"><p class="text-xl font-bold" id="totalPinjaman">0</p><p class="text-[11px]">Pinjaman Aktif</p></div>
-<div class="bg-white/15 rounded-xl p-2"><p class="text-xl font-bold" id="totalNunggak">0</p><p class="text-[11px]">Nunggak</p></div>
-</div></div>
-
-<div class="p-4">
-<div class="flex gap-2">
-<button onclick="showTab('nasabah')" class="flex-1 bg-white py-2 rounded-xl font-bold shadow">Nasabah</button>
-<button onclick="showTab('pinjaman')" class="flex-1 bg-white py-2 rounded-xl font-bold shadow">Pinjaman</button>
-<button onclick="showTab('tambah')" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-bold shadow">+ Tambah</button>
+<body>
+<div class="top">
+<button class="logout" onclick="alert('Keluar')">Keluar</button>
+<h1>NosakBid</h1><small>ADMIN - admin@nosakbid.com</small>
+<div class="stats">
+<div class="stat"><b id="cNasabah">0</b><span>Nasabah</span></div>
+<div class="stat"><b id="cAktif">0</b><span>Pinjaman Aktif</span></div>
+<div class="stat"><b id="cNunggak">0</b><span>Nunggak</span></div>
+</div>
 </div>
 
-<!-- TAB TAMBAH -->
-<div id="tab-tambah" class="bg-white rounded-2xl shadow p-4 mt-4">
-<h2 class="font-bold">Tambah Nasabah Baru</h2>
-<div class="border-2 border-dashed rounded-xl p-3 text-center mt-3">
-<img id="preview" class="hidden w-full rounded-lg mb-2">
-<label class="bg-blue-600 text-white px-4 py-2 rounded-lg inline-block cursor-pointer text-sm">📷 Buka Kamera<input type="file" id="ktpInput" accept="image/*" capture="environment" class="hidden"></label>
-<label class="bg-slate-200 px-4 py-2 rounded-lg inline-block cursor-pointer text-sm ml-1">🖼️ Galeri<input type="file" id="ktpInput2" accept="image/*" class="hidden"></label>
-<p id="status" class="text-xs mt-2 text-slate-500">Foto KTP -> otomatis keisi -> bisa diedit</p>
-</div>
-<input id="nik" class="w-full border rounded-lg p-2 mt-3" placeholder="NIK (otomatis dari KTP)">
-<input id="nama" class="w-full border rounded-lg p-2 mt-2" placeholder="Nama Lengkap">
-<input id="ttl" class="w-full border rounded-lg p-2 mt-2" placeholder="Tempat / Tgl Lahir">
-<textarea id="alamat" class="w-full border rounded-lg p-2 mt-2" placeholder="Alamat"></textarea>
-<input id="hp" class="w-full border rounded-lg p-2 mt-2" placeholder="No HP / WA">
-<input id="jumlah" type="number" class="w-full border rounded-lg p-2 mt-2" placeholder="Jumlah Pinjaman Rp">
-<select id="tenorType" class="w-full border rounded-lg p-2 mt-2">
-<option value="Harian">Angsuran Harian</option>
-<option value="Mingguan">Angsuran Mingguan</option>
-<option value="Bulanan" selected>Angsuran Bulanan</option>
-</select>
-<input id="tenor" type="number" class="w-full border rounded-lg p-2 mt-2" placeholder="Tenor, misal: 10 (x bayar)">
-<div class="bg-yellow-50 p-3 rounded-lg mt-2 text-sm">Bunga: <b>10%</b> (bisa diubah di coding)<br><span id="hitung">Total kembali: -</span></div>
-<button onclick="simpan()" class="w-full bg-green-600 text-white py-3 rounded-xl mt-3 font-bold">Simpan Nasabah</button>
+<div class="tabs">
+<button type="button" id="tabNasabah" class="active" onclick="showTab('nasabah')">Data Nasabah</button>
+<button type="button" id="tabPinjaman" onclick="showTab('pinjaman')">Pinjaman</button>
+<button type="button" class="blue" onclick="showTab('tambah')">+ Tambah</button>
 </div>
 
-<!-- TAB NASABAH -->
-<div id="tab-nasabah" class="hidden mt-4 space-y-3"><div id="listNasabah"></div></div>
-<!-- TAB PINJAMAN -->
-<div id="tab-pinjaman" class="hidden mt-4 space-y-3"><div id="listPinjaman"></div></div>
-</div></div>
+<div id="viewNasabah"></div>
+<div id="viewPinjaman" class="hidden"></div>
+
+<div id="viewTambah" class="hidden">
+<div class="card">
+<h3>+ Tambah Nasabah / Pinjaman</h3>
+<input id="fNama" placeholder="Nama nasabah">
+<input id="fHp" placeholder="Nomor HP / KTP">
+<input id="fPinjam" placeholder="Jumlah pinjam, contoh 500000" type="number">
+<input id="fTotal" placeholder="Total kembali, contoh 550000" type="number">
+<select id="fJenis"><option>Bulanan</option><option>Mingguan</option><option>Harian</option></select>
+<label>Tanggal Jatuh Tempo</label>
+<input id="fTempo" type="date">
+<button class="btn btn-blue" type="button" onclick="simpan()">Simpan</button>
+</div>
+</div>
 
 <script>
-let users={ "admin@nosakbid.com":{pass:"admin123",role:"ADMIN"}, "staff1@nosakbid.com":{pass:"staff123",role:"STAFF 1"}, "staff2@nosakbid.com":{pass:"staff123",role:"STAFF 2"} };
-let data=JSON.parse(localStorage.getItem('nosakbid')||'[]');
-let currentUser="";
-function login(){ let e=document.getElementById('email').value, p=document.getElementById('pass').value; if(users[e]&&users[e].pass===p){ currentUser=e; document.getElementById('roleText').innerText=users[e].role+" - "+e; document.getElementById('loginPage').classList.add('hidden'); document.getElementById('appPage').classList.remove('hidden'); render(); showTab('nasabah'); } else alert('Email / password salah bes'); }
-function logout(){ location.reload(); }
-function showTab(t){ ['nasabah','pinjaman','tambah'].forEach(x=>document.getElementById('tab-'+x).classList.add('hidden')); document.getElementById('tab-'+t).classList.remove('hidden'); }
-function render(){ document.getElementById('totalNasabah').innerText=data.length; document.getElementById('totalPinjaman').innerText=data.filter(d=>d.sisa>0).length; document.getElementById('totalNunggak').innerText=data.filter(d=>d.sisa>0).length;
-let html=''; data.forEach((d,i)=>{ html+=`<div class="bg-white p-4 rounded-2xl shadow"><div class="flex justify-between"><b>${d.nama||'-'}</b><span class="text-xs bg-blue-100 px-2 py-1 rounded">${d.tenorType}</span></div><p class="text-xs text-slate-500">${d.nik||''} • ${d.hp||''}</p><p class="text-sm mt-1">Pinjam: Rp ${Number(d.jumlah).toLocaleString('id-ID')} • Total kembali: Rp ${Number(d.total).toLocaleString('id-ID')}</p><p class="text-sm">Sisa: <b class="text-red-600">Rp ${Number(d.sisa).toLocaleString('id-ID')}</b> • Angsuran: Rp ${Number(d.cicilan).toLocaleString('id-ID')} / ${d.tenorType}</p><button onclick="bayar(${i})" class="bg-green-600 text-white px-3 py-1 rounded-lg text-sm mt-2">Udah Bayar 1x</button> <button onclick="hapus(${i})" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg text-sm mt-2">Hapus</button></div>`; });
-document.getElementById('listNasabah').innerHTML=html||'<p class="text-center text-slate-400">Belum ada nasabah</p>';
-document.getElementById('listPinjaman').innerHTML=html||'<p class="text-center text-slate-400">Belum ada pinjaman</p>';
+let data = JSON.parse(localStorage.getItem('nosakbid')||'null') || [
+{nama:"Rusdi Adam",hp:"1234567890 • 123445679",pinjam:500000,total:550000,sisa:550000,angsuran:55000,jenis:"Bulanan",tempo:"2027-01-10",bayar:1}
+];
+function rp(n){return "Rp "+Number(n).toLocaleString('id-ID')}
+function isNunggak(d){
+  if(!d.tempo) return false;
+  let today=new Date(); today.setHours(0,0,0,0);
+  let t=new Date(d.tempo+"T00:00:00");
+  return today>t && d.sisa>0;
 }
-function bayar(i){ if(data[i].sisa<=0) return alert('Lunas!'); data[i].sisa-=data[i].cicilan; if(data[i].sisa<0) data[i].sisa=0; localStorage.setItem('nosakbid',JSON.stringify(data)); render(); alert('Angsuran dicatat! Sisa: Rp '+data[i].sisa.toLocaleString('id-ID')); }
-function hapus(i){ if(currentUser!=='admin@nosakbid.com') return alert('Cuma ADMIN yang bisa hapus bes'); if(confirm('Hapus nasabah ini?')){ data.splice(i,1); localStorage.setItem('nosakbid',JSON.stringify(data)); render(); } }
-function simpan(){ let jumlah=Number(document.getElementById('jumlah').value||0); let tenor=Number(document.getElementById('tenor').value||1); let total=jumlah*1.10; let cicilan=Math.ceil(total/tenor); let obj={nik:document.getElementById('nik').value,nama:document.getElementById('nama').value,ttl:document.getElementById('ttl').value,alamat:document.getElementById('alamat').value,hp:document.getElementById('hp').value,jumlah,tenorType:document.getElementById('tenorType').value,total,cicilan,sisa:total}; data.push(obj); localStorage.setItem('nosakbid',JSON.stringify(data)); render(); showTab('nasabah'); alert('Nasabah tersimpan! Total kembali Rp '+total.toLocaleString('id-ID')+' • Cicilan Rp '+cicilan.toLocaleString('id-ID')+' / '+obj.tenorType); }
-document.getElementById('jumlah').addEventListener('input',hitung); document.getElementById('tenor').addEventListener('input',hitung);
-function hitung(){ let j=Number(document.getElementById('jumlah').value||0), t=Number(document.getElementById('tenor').value||1); if(j&&t) document.getElementById('hitung').innerText='Total kembali: Rp '+(j*1.10).toLocaleString('id-ID')+' • Cicilan: Rp '+Math.ceil(j*1.10/t).toLocaleString('id-ID'); }
-async function ocr(file){ const url=URL.createObjectURL(file); document.getElementById('preview').src=url; document.getElementById('preview').classList.remove('hidden'); document.getElementById('status').innerText='Lagi baca KTP... 5-10 detik...'; try{ const {data:{text}}=await Tesseract.recognize(file,'ind'); let m=text.match(/\d{16}/); if(m) document.getElementById('nik').value=m[0]; document.getElementById('status').innerText='Selesai! Cek & edit kalau ada yang salah ya bes'; }catch(e){ document.getElementById('status').innerText='Gagal baca, isi manual aja'; } }
-document.getElementById('ktpInput').addEventListener('change',e=>ocr(e.target.files[0]));
-document.getElementById('ktpInput2').addEventListener('change',e=>ocr(e.target.files[0]));
+function render(){
+  localStorage.setItem('nosakbid',JSON.stringify(data));
+  document.getElementById('cNasabah').innerText=data.length;
+  document.getElementById('cAktif').innerText=data.filter(d=>d.sisa>0).length;
+  document.getElementById('cNunggak').innerText=data.filter(isNunggak).length;
+
+  document.getElementById('viewNasabah').innerHTML=data.map((d,i)=>`
+  <div class="card">
+  <span class="badge ${isNunggak(d)?'nunggak':''}">${isNunggak(d)?'Nunggak':d.jenis}</span>
+  <h3>${d.nama}</h3><div class="muted">${d.hp}</div>
+  <div>Pinjam: ${rp(d.pinjam)} • Total kembali: ${rp(d.total)}</div>
+  <div>Sisa: <span class="red">${rp(d.sisa)}</span> • Angsuran: ${rp(d.angsuran)} / ${d.jenis}</div>
+  <div>Jatuh Tempo: <b>${d.tempo||'-'}</b> ${isNunggak(d)?'<span class="red">• Udah lewat tempo</span>':'<span class="green">• Belum jatuh tempo</span>'}</div>
+  <div class="row"><button class="btn btn-green" onclick="bayar(${i})">Udah Bayar 1x</button><button class="btn btn-pink" onclick="hapus(${i})">Hapus</button></div>
+  </div>`).join('') || '<div class="card">Belum ada nasabah</div>';
+
+  document.getElementById('viewPinjaman').innerHTML=data.map((d,i)=>`
+  <div class="card" onclick="document.getElementById('det'+i).classList.toggle('hidden')" style="cursor:pointer">
+  <span class="badge ${isNunggak(d)?'nunggak':''}">${isNunggak(d)?'Nunggak':'Aktif'}</span>
+  <h3>Pinjaman - ${d.nama} ➜</h3>
+  <div class="muted">Klik untuk lihat detail • Jatuh tempo: ${d.tempo||'-'}</div>
+  <div>Pinjam: ${rp(d.pinjam)} • Sisa: <span class="red">${rp(d.sisa)}</span></div>
+  <div id="det${i}" class="detail hidden">
+  Total kembali: ${rp(d.total)}<br>
+  Angsuran: ${rp(d.angsuran)} / ${d.jenis}<br>
+  Udah bayar: ${d.bayar}x<br>
+  Status: ${isNunggak(d)?'<span class="red">Nunggak - udah lewat jatuh tempo</span>':'<span class="green">Lancar - belum jatuh tempo</span>'}
+  <div class="row"><button class="btn btn-green" onclick="event.stopPropagation();bayar(${i})">Bayar Angsuran</button></div>
+  </div></div>`).join('') || '<div class="card">Belum ada pinjaman</div>';
+}
+function showTab(n){
+  document.getElementById('viewNasabah').classList.toggle('hidden',n!=='nasabah');
+  document.getElementById('viewPinjaman').classList.toggle('hidden',n!=='pinjaman');
+  document.getElementById('viewTambah').classList.toggle('hidden',n!=='tambah');
+  document.getElementById('tabNasabah').classList.toggle('active',n==='nasabah');
+  document.getElementById('tabPinjaman').classList.toggle('active',n==='pinjaman');
+}
+function simpan(){
+  let nama=document.getElementById('fNama').value;
+  let pinjam=Number(document.getElementById('fPinjam').value||0);
+  let total=Number(document.getElementById('fTotal').value||pinjam);
+  let tempo=document.getElementById('fTempo').value;
+  if(!nama||!pinjam||!tempo){alert('Isi Nama, Jumlah Pinjam, dan Tanggal Jatuh Tempo dulu bes!');return;}
+  data.push({nama,hp:document.getElementById('fHp').value,pinjam,total,sisa:total,angsuran:Math.round(total/10),jenis:document.getElementById('fJenis').value,tempo,bayar:0});
+  render(); showTab('pinjaman'); alert('Tersimpan!');
+}
+function bayar(i){ if(data[i].sisa<=0)return; data[i].sisa-=data[i].angsuran; if(data[i].sisa<0)data[i].sisa=0; data[i].bayar++; render(); }
+function hapus(i){ if(confirm('Hapus '+data[i].nama+'?')){data.splice(i,1);render();} }
+render();
 </script>
 </body>
 </html>
