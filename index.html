@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NosakBid</title><style>
-*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f1f5f9}
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f1f5f9;padding-bottom:80px}
 .top{background:#2563eb;color:#fff;padding:18px 16px 20px;border-radius:0 0 28px 28px;position:relative}.top h1{margin:0;font-size:30px}
 .stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:#2f7bff;text-align:center;padding:12px;border-radius:16px}
 .mode,.tabs{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:700;min-width:70px}
@@ -20,6 +20,9 @@ h3{margin:18px 0 4px;color:#2563eb}.lock{text-align:center;padding:30px 16px}.lo
 .top .judul{margin-left:52px}
 canvas{width:100%;height:180px;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff}
 .small{font-size:13px;padding:8px 10px}
+table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}td:first-child{width:42%;color:#555;font-weight:700;background:#f8fafc}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px;box-shadow:0 -2px 15px rgba(0,0,0,.12);z-index:8}
+.sticky button{width:100%;padding:16px;font-size:17px}
 </style></head><body>
 <div id="drawer"><h2>Menu Admin</h2>
 <button onclick="menuAdmin('Semua')">📋 Semua Data</button>
@@ -65,19 +68,17 @@ canvas{width:100%;height:180px;border:2px dashed #94a3b8;border-radius:12px;touc
 <label>Mau Bayar</label><select id="frekuensi" onchange="hitung()"><option>Harian</option><option>Mingguan</option><option selected>Bulanan</option></select>
 <label>Jumlah Pinjaman (Rp)</label><input id="pinjam" inputmode="numeric" oninput="formatRibu(this);hitung()">
 <label>Tanggal Pengajuan</label><input id="tanggal" type="date" onchange="hitung()">
-<label>Sampai Berapa Bulan</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
+<label>Tenor (Bulan)</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
 <div id="info" class="muted"></div>
-<button class="btn blue" style="width:100%;padding:15px" onclick="preview()">Lihat Data Dulu / TTD</button>
+<button class="btn blue" style="width:100%;padding:15px" onclick="preview()">Lihat Data</button>
 <button class="btn grey" style="width:100%;padding:13px" onclick="tutupForm()">Kembali ke Beranda</button>
 </div></div>
 
 <div id="previewStaff" style="display:none"><div class="card"><h2>Cek Data Pengajuan</h2><div id="isiPreview"></div>
-<h3>Tanda Tangan Nasabah</h3><div class="muted">TTD langsung pakai jari di kotak ini, atau kosongkan buat TTD materai</div>
+<h3>Tanda Tangan Nasabah</h3>
 <canvas id="ttd" width="600" height="300"></canvas>
 <button class="btn grey small" onclick="hapusTTD()">Hapus TTD</button>
-<button class="btn ok" id="btnKirim" style="width:100%;padding:15px" onclick="kirim()">Kirim Pengajuan</button>
-<button class="btn grey" style="width:100%;padding:13px" onclick="previewStaff.style.display='none';formStaff.style.display='block'">Kembali Edit</button>
-</div></div>
+</div><div class="sticky"><button class="btn ok" id="btnKirim" onclick="kirim()">Kirim Pengajuan</button></div></div>
 </div>
 
 <div id="admin" style="display:none">
@@ -139,6 +140,7 @@ function kartu(x,adminMode){return `<div class="card"><span class="badge ${nungg
 <div>Pinjam: <b>${rp(x.pinjam)}</b> • Bunga ${x.bunga||0}% • Total: <b>${rp(x.total)}</b></div>
 <div>Angsuran: ${rp(x.angsuran)} • Sisa: <span class="${x.sisa>0?'red':'green'}">${rp(x.sisa)}</span></div>
 ${x.status=='Ditolak'?`<div class="red">Alasan ditolak: ${x.alasan||'-'}</div><div class="muted">Data ini tidak bisa diubah, bikin pengajuan baru ya</div>`:''}
+<button class="btn grey" onclick="printSurat(${x.row})">🖨️ Print Surat Perjanjian</button>
 ${adminMode&&x.status=='Menunggu'?`<div class="muted">Cek dulu Foto KTP & Foto Nasabah sebelum approve</div><button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="tolak(${x.row})">Tolak</button>`:''}
 ${adminMode&&x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="act('bayar',${x.row})">Bayar Angsuran</button>`:''}
 </div>`}
@@ -151,9 +153,57 @@ return ok&&cocok(x,cariAdmin.value)});
 list.innerHTML='<div class="card"><b>Menu: '+tab+'</b></div>'+(f.length?f.map(x=>kartu(x,true)).join(''):'<div class="card">Belum ada data</div>')}
 async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});load()}
 async function tolak(row){let alasan=prompt('Alasan ditolak apa bes? Staff nanti bisa liat ini');if(!alasan)return;await fetch(API,{method:'POST',body:JSON.stringify({action:'tolak',row,alasan})});load()}
+function printSurat(row){let x=data.find(d=>d.row==row);if(!x)return;
+let w=window.open('','_blank');
+w.document.write(`<html><head><title>Surat Perjanjian ${x.nomor}</title><style>body{font-family:Arial;padding:40px;line-height:1.6;color:#111}h1,h2{text-align:center;margin:4px}table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:7px;border-bottom:1px solid #ddd}td:first-child{width:38%;font-weight:bold}.ttd{display:flex;justify-content:space-between;margin-top:60px;text-align:center}.ttd div{width:40%}</style></head><body>
+<h1>NosakBid</h1><h2>SURAT PERJANJIAN PINJAMAN</h2><div style="text-align:center">Nomor: ${x.nomor||'-'} &nbsp;|&nbsp; Tanggal: ${tgl(x.tanggal)}</div><hr>
+<p>Pada hari ini telah dibuat perjanjian pinjaman antara <b>NosakBid</b> selaku pihak pemberi pinjaman, dengan nasabah berikut selaku pihak penerima pinjaman:</p>
+<table>
+<tr><td>Nama Lengkap</td><td>${x.nama}</td></tr>
+<tr><td>No. KTP / NIK</td><td>${x.nik||'-'}</td></tr>
+<tr><td>Alamat KTP</td><td>${x.alamatKtp||'-'}</td></tr>
+<tr><td>Alamat Domisili</td><td>${x.domisili||'-'}</td></tr>
+<tr><td>Pekerjaan</td><td>${x.pekerjaan||'-'} di ${x.tempat||'-'}</td></tr>
+<tr><td>Penghasilan per Bulan</td><td>${rp(x.penghasilan)}</td></tr>
+</table>
+<p>Nasabah menyatakan menerima pinjaman dengan ketentuan sebagai berikut:</p>
+<table>
+<tr><td>Jumlah Pinjaman</td><td>${rp(x.pinjam)}</td></tr>
+<tr><td>Bunga</td><td>${x.bunga||0}%</td></tr>
+<tr><td>Total yang Harus Dibayar</td><td>${rp(x.total)}</td></tr>
+<tr><td>Cara Pembayaran</td><td>${x.frekuensi||'-'}</td></tr>
+<tr><td>Tenor</td><td>${x.bulan||'-'} bulan</td></tr>
+<tr><td>Angsuran</td><td>${rp(x.angsuran)}</td></tr>
+<tr><td>Jatuh Tempo</td><td>${tgl(x.tempo)}</td></tr>
+</table>
+<p>1. Nasabah wajib membayar angsuran tepat waktu sesuai jadwal yang telah disepakati.<br>
+2. Apabila nasabah terlambat membayar, NosakBid berhak melakukan penagihan dan mengenakan ketentuan tambahan sesuai kesepakatan.<br>
+3. Data yang diberikan nasabah adalah benar dan dapat dipertanggungjawabkan.<br>
+4. Perjanjian ini dibuat dengan kesadaran penuh tanpa paksaan dari pihak manapun.</p>
+<p>Demikian surat perjanjian ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+<div class="ttd"><div>Pemberi Pinjaman<br><br><br><br>( NosakBid )</div><div>Penerima Pinjaman<br><br><br><br>( ${x.nama} )</div></div>
+<script>window.print()<\/script></body></html>`);
+w.document.close()}
 function preview(){if(!nama.value||nik.value.length!=16||!angka(pinjam.value))return alert('Nama, NIK 16 angka, dan Jumlah Pinjaman wajib bener bes');
-isiPreview.innerHTML=`<div>Nama: <b>${nama.value}</b></div><div>NIK: ${nik.value}</div><div>Alamat KTP: ${alamatLengkap()}</div><div>Domisili: ${domisili.value}</div><div>Pekerjaan: ${pekerjaanFinal()} di ${tempat.value}</div><div>Penghasilan: ${rp(angka(penghasilan.value))}/bulan</div><div>Pinjam: <b>${rp(angka(pinjam.value))}</b> • Bayar ${frekuensi.value} selama ${bulan.value} bulan</div><div>${info.innerHTML}</div>`;
-formStaff.style.display='none';previewStaff.style.display='block'}
+let total=hitung(),per=periode();
+isiPreview.innerHTML=`<table>
+<tr><td>Nama Lengkap</td><td><b>${nama.value}</b></td></tr>
+<tr><td>No. KTP / NIK</td><td>${nik.value}</td></tr>
+<tr><td>Alamat KTP</td><td>${alamatLengkap()}</td></tr>
+<tr><td>Alamat Domisili</td><td>${domisili.value||'-'}</td></tr>
+<tr><td>Pekerjaan</td><td>${pekerjaanFinal()}</td></tr>
+<tr><td>Tempat Kerja / Usaha</td><td>${tempat.value||'-'}</td></tr>
+<tr><td>Penghasilan / Bulan</td><td>${rp(angka(penghasilan.value))}</td></tr>
+<tr><td>Jumlah Pinjaman</td><td><b>${rp(angka(pinjam.value))}</b></td></tr>
+<tr><td>Bunga</td><td>${getBunga()}%</td></tr>
+<tr><td>Total Bayar</td><td><b>${rp(total)}</b></td></tr>
+<tr><td>Cara Bayar</td><td>${frekuensi.value}</td></tr>
+<tr><td>Tenor</td><td>${bulan.value} bulan</td></tr>
+<tr><td>Angsuran</td><td>${rp(total/per)} x ${per} kali</td></tr>
+<tr><td>Tanggal Pengajuan</td><td>${tanggal.value}</td></tr>
+<tr><td>Jatuh Tempo</td><td>${tempo(tanggal.value,bulan.value||1)}</td></tr>
+</table>`;
+formStaff.style.display='none';previewStaff.style.display='block';window.scrollTo(0,0)}
 let drawing=false,adaTTD=false,ctx=ttd.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';
 function pos(e){let r=ttd.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*600/r.width,(t.clientY-r.top)*300/r.height]}
 ttd.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1])});
