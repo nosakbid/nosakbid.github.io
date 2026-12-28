@@ -2,9 +2,9 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NosakBid</title><style>
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f1f5f9}
-.top{background:#2563eb;color:#fff;padding:18px 16px 20px;border-radius:0 0 28px 28px}.top h1{margin:0;font-size:30px}
+.top{background:#2563eb;color:#fff;padding:18px 16px 20px;border-radius:0 0 28px 28px;position:relative}.top h1{margin:0;font-size:30px}
 .stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:#2f7bff;text-align:center;padding:12px;border-radius:16px}
-.mode,.tabs{display:flex;gap:8px;padding:12px 14px 0}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:700}
+.mode,.tabs{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:700;min-width:70px}
 .active{outline:3px solid #2563eb}.blue{background:#2563eb!important;color:#fff}
 .card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}.nunggak{background:#ffe4e6;color:#e11d48}
@@ -13,89 +13,162 @@ input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd
 label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0}
 .ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.wa{background:#22c55e;color:#fff}.grey{background:#e2e8f0}
 h3{margin:18px 0 4px;color:#2563eb}.lock{text-align:center;padding:30px 16px}.lock input{font-size:22px;text-align:center;letter-spacing:6px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#drawer{position:fixed;left:0;top:0;bottom:0;width:250px;background:#fff;z-index:9;padding:18px;box-shadow:2px 0 20px rgba(0,0,0,.2);display:none}
+#drawer button{display:block;width:100%;text-align:left;padding:13px;border:0;background:#f8fafc;border-radius:10px;margin:6px 0;font-weight:700}
+#burger{position:absolute;left:14px;top:14px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;display:none}
+.top .judul{margin-left:52px}
+canvas{width:100%;height:180px;border:2px dashed #94a3b8;border-radius:12px;touch-action:none;background:#fff}
+.small{font-size:13px;padding:8px 10px}
 </style></head><body>
-<div class="top"><h1>NosakBid</h1><div>Pinjaman Harian & Bulanan</div>
-<div class="stats"><div class="stat"><b id="s1">0</b><br><small>Pengajuan</small></div><div class="stat"><b id="s2">0</b><br><small>Aktif</small></div><div class="stat"><b id="s3">0</b><br><small>Nunggak</small></div></div></div>
+<div id="drawer"><h2>Menu Admin</h2>
+<button onclick="menuAdmin('Semua')">📋 Semua Data</button>
+<button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses</button>
+<button onclick="menuAdmin('Disetujui')">✅ Aktif / Disetujui</button>
+<button onclick="menuAdmin('Ditolak')">❌ Ditolak</button>
+<button onclick="menuAdmin('Nunggak')">🔴 Nunggak</button>
+<button onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo</button>
+<button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
+<button onclick="drawer.style.display='none'">Tutup</button></div>
+
+<div class="top"><button id="burger" onclick="drawer.style.display='block'">☰</button>
+<div class="judul"><h1>NosakBid</h1><div>Pinjaman Harian, Mingguan & Bulanan</div></div>
+<div class="stats"><div class="stat"><b id="s1">0</b><br><small>Diproses</small></div><div class="stat"><b id="s2">0</b><br><small>Aktif</small></div><div class="stat"><b id="s3">0</b><br><small>Nunggak</small></div></div></div>
 <div class="mode"><button id="mStaff" class="active" onclick="showStaff()">Mode Staff</button><button id="mAdmin" onclick="showAdmin()">Masuk Admin 🔒</button></div>
 
-<div id="staff"><div class="card"><h2>Form Pengajuan Baru</h2>
-<h3>Data Pribadi</h3>
+<div id="staff">
+<div id="berandaStaff">
+<div class="card"><input id="cariStaff" placeholder="🔍 Cari nomor pengajuan / nama, misal NB-0001" oninput="renderStaff()">
+<button class="btn ok" style="width:100%;padding:15px" onclick="bukaForm()">+ Pengajuan Baru</button></div>
+<div class="tabs"><button onclick="setTabStaff('Semua',this)" class="blue">Semua</button><button onclick="setTabStaff('Menunggu',this)">Diproses</button><button onclick="setTabStaff('Disetujui',this)">Disetujui</button><button onclick="setTabStaff('Ditolak',this)">Ditolak</button></div>
+<div id="listStaff"></div></div>
+
+<div id="formStaff" style="display:none"><div class="card"><h2>Form Pengajuan Baru</h2>
+<h3>Data Pribadi Sesuai KTP</h3>
 <label>Nama Lengkap</label><input id="nama">
-<label>No. KTP / NIK</label><input id="nik" inputmode="numeric">
-<label>Foto KTP</label><input id="foto" type="file" accept="image/*">
-<label>No. HP / WA</label><input id="hp" inputmode="tel" placeholder="08xxxxxxxxxx">
-<label>Alamat</label><textarea id="alamat"></textarea>
+<label>No. KTP / NIK</label><input id="nik" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'').slice(0,16)">
+<label>Foto KTP</label><input id="fotoKtp" type="file" accept="image/*">
+<label>Foto Nasabah</label><input id="fotoNasabah" type="file" accept="image/*">
+<label>Alamat KTP (Jalan / Dusun)</label><input id="jalan">
+<div class="row"><div><label>RT</label><input id="rt" inputmode="numeric"></div><div><label>RW</label><input id="rw" inputmode="numeric"></div></div>
+<label>Kelurahan / Desa</label><input id="kel">
+<label>Kecamatan</label><input id="kec">
+<label>Kota / Kabupaten</label><input id="kota">
+<label>Alamat Domisili (tinggal sekarang)</label><textarea id="domisili" placeholder="Kalau sama dengan KTP, tulis: Sama dengan KTP"></textarea>
 <h3>Data Pekerjaan</h3>
-<label>Pekerjaan</label><input id="pekerjaan">
+<label>Pekerjaan</label><select id="pekerjaan" onchange="lainnya.style.display=this.value=='Lainnya'?'block':'none'">
+<option>Karyawan Swasta</option><option>PNS / ASN</option><option>TNI / Polri</option><option>Wiraswasta</option><option>Pedagang</option><option>Petani</option><option>Nelayan</option><option>Buruh / Pekerja Harian</option><option>Driver Ojol / Kurir</option><option>Sopir</option><option>Guru / Dosen</option><option>Tenaga Kesehatan</option><option>Ibu Rumah Tangga</option><option>Pelajar / Mahasiswa</option><option>Belum Bekerja</option><option>Pensiunan</option><option>Lainnya</option></select>
+<input id="lainnya" placeholder="Tulis pekerjaan lainnya" style="display:none">
 <label>Nama Tempat Kerja / Usaha</label><input id="tempat">
-<label>Penghasilan per Bulan (Rp)</label><input id="penghasilan" type="number">
+<label>Penghasilan per Bulan (Rp)</label><input id="penghasilan" inputmode="numeric" oninput="formatRibu(this)">
 <h3>Data Pinjaman</h3>
-<label>Jenis Pinjaman</label><select id="jenis"><option>Bulanan</option><option>Harian</option></select>
-<label>Jumlah Pinjam (Rp)</label><input id="pinjam" type="number" oninput="hitung()">
+<label>Mau Bayar</label><select id="frekuensi" onchange="hitung()"><option>Harian</option><option>Mingguan</option><option selected>Bulanan</option></select>
+<label>Jumlah Pinjaman (Rp)</label><input id="pinjam" inputmode="numeric" oninput="formatRibu(this);hitung()">
 <label>Tanggal Pengajuan</label><input id="tanggal" type="date" onchange="hitung()">
-<label>Jatuh Tempo (berapa bulan)</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
+<label>Sampai Berapa Bulan</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
 <div id="info" class="muted"></div>
-<button class="btn ok" style="width:100%;padding:15px" onclick="kirim()">Kirim Pengajuan</button>
+<button class="btn blue" style="width:100%;padding:15px" onclick="preview()">Lihat Data Dulu / TTD</button>
+<button class="btn grey" style="width:100%;padding:13px" onclick="tutupForm()">Kembali ke Beranda</button>
 </div></div>
 
-<div id="admin" style="display:none">
-<div id="login" class="card lock">
-<h2>🔒 Login Admin</h2><div class="muted">Masukkan Passcode</div>
-<input id="kode" inputmode="numeric" placeholder="•••••" maxlength="10">
-<button class="btn blue" style="width:100%;padding:14px" onclick="cekKode()">Masuk</button>
-<div id="loginErr" class="red"></div>
+<div id="previewStaff" style="display:none"><div class="card"><h2>Cek Data Pengajuan</h2><div id="isiPreview"></div>
+<h3>Tanda Tangan Nasabah</h3><div class="muted">TTD langsung pakai jari di kotak ini, atau kosongkan buat TTD materai</div>
+<canvas id="ttd" width="600" height="300"></canvas>
+<button class="btn grey small" onclick="hapusTTD()">Hapus TTD</button>
+<button class="btn ok" id="btnKirim" style="width:100%;padding:15px" onclick="kirim()">Kirim Pengajuan</button>
+<button class="btn grey" style="width:100%;padding:13px" onclick="previewStaff.style.display='none';formStaff.style.display='block'">Kembali Edit</button>
+</div></div>
 </div>
+
+<div id="admin" style="display:none">
+<div id="login" class="card lock"><h2>🔒 Login Admin</h2><div class="muted">Masukkan Passcode</div>
+<input id="kode" inputmode="numeric" placeholder="•••••" maxlength="10">
+<button class="btn blue" style="width:100%;padding:14px" onclick="cekKode()">Masuk</button><div id="loginErr" class="red"></div></div>
 <div id="adminIsi" style="display:none">
-<div class="card"><h3>🔐 Ganti Passcode</h3><div class="muted">Ganti passcode harus verifikasi 2 langkah</div>
+<div class="card"><input id="cariAdmin" placeholder="🔍 Cari nomor pengajuan / nama / NIK" oninput="render()"></div>
+<div id="pengaturan" class="card" style="display:none"><h3>⚙️ Pengaturan</h3>
+<label>Bunga (%) untuk pengajuan baru</label><input id="bungaInput" type="number">
+<button class="btn blue small" onclick="simpanBunga()">Simpan Bunga</button>
+<hr><button class="btn grey small" onclick="formPass.style.display=formPass.style.display=='none'?'block':'none'">🔐 Ganti Passcode</button>
+<div id="formPass" style="display:none">
 <label>Langkah 1: Passcode Lama</label><input id="oldPass" inputmode="numeric">
 <label>Langkah 2: Kode Verifikasi</label><input id="verCode" inputmode="numeric" placeholder="Default: 54321">
 <label>Passcode Baru</label><input id="newPass" inputmode="numeric">
-<button class="btn blue" onclick="gantiKode()">Simpan Passcode Baru</button>
-<button class="btn grey" onclick="logout()">Keluar Admin</button></div>
-<div class="tabs"><button onclick="setTab('Semua',this)" class="blue">Semua</button><button onclick="setTab('Menunggu',this)">Menunggu</button><button onclick="setTab('Disetujui',this)">Aktif</button><button onclick="setTab('Nunggak',this)">Nunggak</button></div>
+<button class="btn blue small" onclick="gantiKode()">Simpan Passcode Baru</button></div>
+<br><button class="btn grey small" onclick="logout()">Keluar Admin</button></div>
 <div id="list"></div></div></div>
+
 <script>
 const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
-let data=[],tab='Semua',authed=false;
+let data=[],tab='Semua',tabStaff='Semua',authed=false,idleTimer=null;
 function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
-function saveKode(o){localStorage.setItem('nosakbid_auth',JSON.stringify(o))}
+function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
 const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
-const tgl=s=>String(s).slice(0,10);
+const tgl=s=>String(s||'').slice(0,10);
+const angka=s=>Number(String(s||'').replace(/\D/g,''))||0;
+function formatRibu(el){let v=angka(el.value);el.value=v?v.toLocaleString('id-ID'):''}
 function tempo(t,b){let d=new Date(t+'T00:00:00');let hari=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+Number(b));let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(hari,last));return d.toISOString().slice(0,10)}
-function hitung(){let p=+pinjam.value||0,b=+bulan.value||1,t=p*1.2;info.innerHTML='Total bayar: <b>'+rp(t)+'</b><br>Angsuran/bulan: <b>'+rp(t/b)+'</b><br>Jatuh tempo: <b>'+tempo(tanggal.value,b)+'</b>';return t}
-function showStaff(){staff.style.display='block';admin.style.display='none';mStaff.className='active';mAdmin.className=''}
-function showAdmin(){staff.style.display='none';admin.style.display='block';mStaff.className='';mAdmin.className='active';if(authed){login.style.display='none';adminIsi.style.display='block';load()}}
-function cekKode(){let k=getKode();if(kode.value==k.pass){authed=true;login.style.display='none';adminIsi.style.display='block';load()}else loginErr.textContent='Passcode salah bes'}
-function logout(){authed=false;login.style.display='block';adminIsi.style.display='none';kode.value='';showStaff()}
-function gantiKode(){let k=getKode();
-if(oldPass.value!=k.pass)return alert('Langkah 1 salah: Passcode Lama salah bes');
-if(verCode.value!=k.ver)return alert('Langkah 2 salah: Kode Verifikasi salah bes');
-if(!newPass.value)return alert('Isi Passcode Baru dulu bes');
-saveKode({pass:newPass.value,ver:k.ver});oldPass.value='';verCode.value='';newPass.value='';
-alert('Passcode baru tersimpan! Mulai sekarang login pakai passcode baru itu ya')}
-function setTab(t,el){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.className='');el.className='blue';render()}
-async function load(){list.innerHTML='<div class="card">Memuat...</div>';data=await(await fetch(API)).json();render()}
+function periode(){let b=+bulan.value||1;return frekuensi.value=='Harian'?b*30:frekuensi.value=='Mingguan'?b*4:b}
+function hitung(){let p=angka(pinjam.value),bunga=getBunga(),t=p*(1+bunga/100),per=periode();
+info.innerHTML='Bunga: <b>'+bunga+'%</b><br>Total bayar: <b>'+rp(t)+'</b><br>Angsuran: <b>'+rp(t/per)+' / '+frekuensi.value.toLowerCase().replace('an','')+'</b> x '+per+' kali<br>Jatuh tempo: <b>'+tempo(tanggal.value,bulan.value||1)+'</b>';return t}
+function alamatLengkap(){return jalan.value+', RT '+rt.value+'/RW '+rw.value+', Kel. '+kel.value+', Kec. '+kec.value+', '+kota.value}
+function pekerjaanFinal(){return pekerjaan.value=='Lainnya'?lainnya.value:pekerjaan.value}
+function showStaff(){if(authed)logout();staff.style.display='block';admin.style.display='none';burger.style.display='none';mStaff.className='active';mAdmin.className='';load()}
+function showAdmin(){staff.style.display='none';admin.style.display='block';mStaff.className='';mAdmin.className='active';if(authed){login.style.display='none';adminIsi.style.display='block';burger.style.display='block';load();resetIdle()}}
+function cekKode(){if(kode.value==getKode().pass){authed=true;login.style.display='none';adminIsi.style.display='block';burger.style.display='block';load();resetIdle()}else loginErr.textContent='Passcode salah bes'}
+function logout(){authed=false;clearTimeout(idleTimer);login.style.display='block';adminIsi.style.display='none';burger.style.display='none';drawer.style.display='none';kode.value=''}
+function resetIdle(){clearTimeout(idleTimer);if(authed)idleTimer=setTimeout(()=>{logout();showStaff();alert('Admin kekunci otomatis, 1 menit nggak dipakai')},60000)}
+['click','touchstart','keydown'].forEach(e=>document.addEventListener(e,()=>{if(authed)resetIdle()}));
+function menuAdmin(t){drawer.style.display='none';pengaturan.style.display=t=='Pengaturan'?'block':'none';if(t!='Pengaturan'){tab=t;render()}else bungaInput.value=getBunga()}
+function simpanBunga(){localStorage.setItem('nosakbid_bunga',bungaInput.value);hitung();alert('Bunga tersimpan: '+bungaInput.value+'%')}
+function gantiKode(){let k=getKode();if(oldPass.value!=k.pass)return alert('Langkah 1 salah: Passcode Lama salah');if(verCode.value!=k.ver)return alert('Langkah 2 salah: Kode Verifikasi salah');if(!newPass.value)return alert('Isi Passcode Baru');localStorage.setItem('nosakbid_auth',JSON.stringify({pass:newPass.value,ver:k.ver}));alert('Passcode baru tersimpan')}
+function bukaForm(){berandaStaff.style.display='none';formStaff.style.display='block'}
+function tutupForm(){formStaff.style.display='none';previewStaff.style.display='none';berandaStaff.style.display='block';load()}
+function setTabStaff(t,el){tabStaff=t;document.querySelectorAll('#berandaStaff .tabs button').forEach(x=>x.className='');el.className='blue';renderStaff()}
+async function load(){try{data=await(await fetch(API)).json()}catch(e){data=[]}renderStaff();if(authed)render()}
 function nunggak(x){return x.status=='Disetujui'&&tgl(x.tempo)<new Date().toISOString().slice(0,10)&&x.sisa>0}
-function render(){
-s1.textContent=data.filter(x=>x.status=='Menunggu').length;s2.textContent=data.filter(x=>x.status=='Disetujui').length;s3.textContent=data.filter(nunggak).length;
-let f=data.filter(x=>tab=='Semua'||(tab=='Nunggak'?nunggak(x):x.status==tab));
-list.innerHTML=f.length?f.map(x=>`<div class="card"><span class="badge ${nunggak(x)?'nunggak':''}">${nunggak(x)?'Nunggak':x.status}</span><b style="font-size:19px">${x.nama}</b>
-<div class="muted">${x.jenis} • ${tgl(x.tanggal)} • Tempo ${tgl(x.tempo)}</div>
-<div>NIK: ${x.nik||'-'} ${x.foto?`• <a href="${x.foto}" target="_blank">Lihat Foto KTP</a>`:''}</div>
-<div>Alamat: ${x.alamat||'-'}</div>
-<div>Pekerjaan: ${x.pekerjaan||'-'} di ${x.tempat||'-'}</div>
-<div>Penghasilan: ${rp(x.penghasilan)}/bulan</div>
-<div>Pinjam: <b>${rp(x.pinjam)}</b> • Total: <b>${rp(x.total)}</b></div>
+function jatuhTempo(x){let d=(new Date(tgl(x.tempo))-new Date(new Date().toISOString().slice(0,10)))/86400000;return x.status=='Disetujui'&&x.sisa>0&&d<=7}
+function cocok(x,q){return !q||JSON.stringify(x).toLowerCase().includes(q.toLowerCase())}
+function kartu(x,adminMode){return `<div class="card"><span class="badge ${nunggak(x)?'nunggak':''}">${nunggak(x)?'Nunggak':x.status=='Menunggu'?'Diproses':x.status}</span>
+<b>${x.nomor||'-'}</b> • <b style="font-size:18px">${x.nama}</b>
+<div class="muted">${x.frekuensi||x.jenis||''} • ${tgl(x.tanggal)} • Tempo ${tgl(x.tempo)}</div>
+<div>NIK: ${x.nik||'-'}</div>
+<div>${x.fotoKtp?`<a href="${x.fotoKtp}" target="_blank">Lihat Foto KTP</a>`:''} ${x.fotoNasabah?`• <a href="${x.fotoNasabah}" target="_blank">Lihat Foto Nasabah</a>`:''} ${x.ttd?`• <a href="${x.ttd}" target="_blank">Lihat TTD</a>`:''}</div>
+<div>Alamat KTP: ${x.alamatKtp||'-'}</div><div>Domisili: ${x.domisili||'-'}</div>
+<div>Pekerjaan: ${x.pekerjaan||'-'} di ${x.tempat||'-'}</div><div>Penghasilan: ${rp(x.penghasilan)}/bulan</div>
+<div>Pinjam: <b>${rp(x.pinjam)}</b> • Bunga ${x.bunga||0}% • Total: <b>${rp(x.total)}</b></div>
 <div>Angsuran: ${rp(x.angsuran)} • Sisa: <span class="${x.sisa>0?'red':'green'}">${rp(x.sisa)}</span></div>
-${x.status=='Menunggu'?`<button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="act('tolak',${x.row})">Tolak</button>`:''}
-${x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="act('bayar',${x.row})">Bayar Angsuran</button>`:''}
-<a href="https://wa.me/62${String(x.hp).replace(/^0/,'')}" target="_blank"><button class="btn wa">WA</button></a></div>`).join(''):'<div class="card">Belum ada data</div>'}
+${x.status=='Ditolak'?`<div class="red">Alasan ditolak: ${x.alasan||'-'}</div><div class="muted">Data ini tidak bisa diubah, bikin pengajuan baru ya</div>`:''}
+${adminMode&&x.status=='Menunggu'?`<div class="muted">Cek dulu Foto KTP & Foto Nasabah sebelum approve</div><button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="tolak(${x.row})">Tolak</button>`:''}
+${adminMode&&x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="act('bayar',${x.row})">Bayar Angsuran</button>`:''}
+</div>`}
+function renderStaff(){s1.textContent=data.filter(x=>x.status=='Menunggu').length;s2.textContent=data.filter(x=>x.status=='Disetujui').length;s3.textContent=data.filter(nunggak).length;
+let f=data.filter(x=>(tabStaff=='Semua'||x.status==tabStaff)&&cocok(x,cariStaff.value));
+listStaff.innerHTML=f.length?f.map(x=>kartu(x,false)).join(''):'<div class="card">Belum ada pengajuan</div>'}
+function render(){renderStaff();let f=data.filter(x=>{
+let ok=tab=='Semua'||(tab=='Nunggak'?nunggak(x):tab=='JatuhTempo'?jatuhTempo(x):x.status==tab);
+return ok&&cocok(x,cariAdmin.value)});
+list.innerHTML='<div class="card"><b>Menu: '+tab+'</b></div>'+(f.length?f.map(x=>kartu(x,true)).join(''):'<div class="card">Belum ada data</div>')}
 async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});load()}
-function bacaFoto(){return new Promise(res=>{let f=foto.files[0];if(!f)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,1000/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};img.src=URL.createObjectURL(f)})}
-async function kirim(){
-if(!nama.value||!nik.value||!hp.value||!pinjam.value)return alert('Nama, NIK, HP, Jumlah wajib diisi bes');
-let total=hitung(),b=+bulan.value||1;
-let body={action:'tambah',nama:nama.value,nik:nik.value,foto:await bacaFoto(),hp:hp.value,alamat:alamat.value,pekerjaan:pekerjaan.value,tempat:tempat.value,penghasilan:+penghasilan.value||0,jenis:jenis.value,pinjam:+pinjam.value,total:total,angsuran:total/b,tanggal:tanggal.value,bulan:b,tempo:tempo(tanggal.value,b)};
-await fetch(API,{method:'POST',body:JSON.stringify(body)});alert('Pengajuan terkirim, menunggu persetujuan Admin')}
-tanggal.value=new Date().toISOString().slice(0,10);hitung();
+async function tolak(row){let alasan=prompt('Alasan ditolak apa bes? Staff nanti bisa liat ini');if(!alasan)return;await fetch(API,{method:'POST',body:JSON.stringify({action:'tolak',row,alasan})});load()}
+function preview(){if(!nama.value||nik.value.length!=16||!angka(pinjam.value))return alert('Nama, NIK 16 angka, dan Jumlah Pinjaman wajib bener bes');
+isiPreview.innerHTML=`<div>Nama: <b>${nama.value}</b></div><div>NIK: ${nik.value}</div><div>Alamat KTP: ${alamatLengkap()}</div><div>Domisili: ${domisili.value}</div><div>Pekerjaan: ${pekerjaanFinal()} di ${tempat.value}</div><div>Penghasilan: ${rp(angka(penghasilan.value))}/bulan</div><div>Pinjam: <b>${rp(angka(pinjam.value))}</b> • Bayar ${frekuensi.value} selama ${bulan.value} bulan</div><div>${info.innerHTML}</div>`;
+formStaff.style.display='none';previewStaff.style.display='block'}
+let drawing=false,adaTTD=false,ctx=ttd.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';
+function pos(e){let r=ttd.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*600/r.width,(t.clientY-r.top)*300/r.height]}
+ttd.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1])});
+ttd.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;adaTTD=true;let p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke()});
+ttd.addEventListener('touchend',()=>drawing=false);
+ttd.addEventListener('mousedown',e=>{drawing=true;let p=pos(e);ctx.beginPath();ctx.moveTo(p[0],p[1])});
+ttd.addEventListener('mousemove',e=>{if(!drawing)return;adaTTD=true;let p=pos(e);ctx.lineTo(p[0],p[1]);ctx.stroke()});
+ttd.addEventListener('mouseup',()=>drawing=false);
+function hapusTTD(){ctx.clearRect(0,0,600,300);adaTTD=false}
+function bacaFoto(el){return new Promise(res=>{let f=el.files[0];if(!f)return res('');let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,1000/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};img.src=URL.createObjectURL(f)})}
+async function kirim(){btnKirim.disabled=true;btnKirim.textContent='Mengirim... jangan klik lagi';
+let total=hitung(),per=periode();
+let body={action:'tambah',nama:nama.value,nik:nik.value,fotoKtp:await bacaFoto(fotoKtp),fotoNasabah:await bacaFoto(fotoNasabah),alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:total/per,tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:adaTTD?ttd.toDataURL('image/jpeg',.8):''};
+await fetch(API,{method:'POST',body:JSON.stringify(body)});
+alert('Pengajuan terkirim, menunggu persetujuan Admin');
+btnKirim.disabled=false;btnKirim.textContent='Kirim Pengajuan';hapusTTD();tutupForm()}
+tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
 </script></body></html>
