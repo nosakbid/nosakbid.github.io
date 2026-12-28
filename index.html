@@ -12,15 +12,13 @@
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
 label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0}
 .ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.wa{background:#22c55e;color:#fff}.grey{background:#e2e8f0}
-h3{margin:18px 0 4px;color:#2563eb}
+h3{margin:18px 0 4px;color:#2563eb}.lock{text-align:center;padding:30px 16px}.lock input{font-size:22px;text-align:center;letter-spacing:6px}
 </style></head><body>
 <div class="top"><h1>NosakBid</h1><div>Pinjaman Harian & Bulanan</div>
 <div class="stats"><div class="stat"><b id="s1">0</b><br><small>Pengajuan</small></div><div class="stat"><b id="s2">0</b><br><small>Aktif</small></div><div class="stat"><b id="s3">0</b><br><small>Nunggak</small></div></div></div>
-<div class="mode"><button id="mAdmin" class="active" onclick="setMode('admin')">Mode Admin</button><button id="mStaff" onclick="setMode('staff')">Mode Staff</button></div>
-<div id="admin">
-<div class="tabs"><button onclick="setTab('Semua',this)" class="blue">Semua</button><button onclick="setTab('Menunggu',this)">Menunggu</button><button onclick="setTab('Disetujui',this)">Aktif</button><button onclick="setTab('Nunggak',this)">Nunggak</button></div>
-<div id="list"></div></div>
-<div id="staff" style="display:none"><div class="card"><h2>Form Pengajuan Baru</h2>
+<div class="mode"><button id="mStaff" class="active" onclick="showStaff()">Mode Staff</button><button id="mAdmin" onclick="showAdmin()">Masuk Admin 🔒</button></div>
+
+<div id="staff"><div class="card"><h2>Form Pengajuan Baru</h2>
 <h3>Data Pribadi</h3>
 <label>Nama Lengkap</label><input id="nama">
 <label>No. KTP / NIK</label><input id="nik" inputmode="numeric">
@@ -39,14 +37,42 @@ h3{margin:18px 0 4px;color:#2563eb}
 <div id="info" class="muted"></div>
 <button class="btn ok" style="width:100%;padding:15px" onclick="kirim()">Kirim Pengajuan</button>
 </div></div>
+
+<div id="admin" style="display:none">
+<div id="login" class="card lock">
+<h2>🔒 Login Admin</h2><div class="muted">Masukkan Passcode</div>
+<input id="kode" inputmode="numeric" placeholder="•••••" maxlength="10">
+<button class="btn blue" style="width:100%;padding:14px" onclick="cekKode()">Masuk</button>
+<div id="loginErr" class="red"></div>
+</div>
+<div id="adminIsi" style="display:none">
+<div class="card"><h3>🔐 Ganti Passcode</h3><div class="muted">Ganti passcode harus verifikasi 2 langkah</div>
+<label>Langkah 1: Passcode Lama</label><input id="oldPass" inputmode="numeric">
+<label>Langkah 2: Kode Verifikasi</label><input id="verCode" inputmode="numeric" placeholder="Default: 54321">
+<label>Passcode Baru</label><input id="newPass" inputmode="numeric">
+<button class="btn blue" onclick="gantiKode()">Simpan Passcode Baru</button>
+<button class="btn grey" onclick="logout()">Keluar Admin</button></div>
+<div class="tabs"><button onclick="setTab('Semua',this)" class="blue">Semua</button><button onclick="setTab('Menunggu',this)">Menunggu</button><button onclick="setTab('Disetujui',this)">Aktif</button><button onclick="setTab('Nunggak',this)">Nunggak</button></div>
+<div id="list"></div></div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
-let data=[],tab='Semua';
+let data=[],tab='Semua',authed=false;
+function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
+function saveKode(o){localStorage.setItem('nosakbid_auth',JSON.stringify(o))}
 const rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const tgl=s=>String(s).slice(0,10);
 function tempo(t,b){let d=new Date(t+'T00:00:00');let hari=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+Number(b));let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(hari,last));return d.toISOString().slice(0,10)}
 function hitung(){let p=+pinjam.value||0,b=+bulan.value||1,t=p*1.2;info.innerHTML='Total bayar: <b>'+rp(t)+'</b><br>Angsuran/bulan: <b>'+rp(t/b)+'</b><br>Jatuh tempo: <b>'+tempo(tanggal.value,b)+'</b>';return t}
-function setMode(m){admin.style.display=m=='admin'?'block':'none';staff.style.display=m=='staff'?'block':'none';mAdmin.className=m=='admin'?'active':'';mStaff.className=m=='staff'?'active':'';if(m=='admin')load()}
+function showStaff(){staff.style.display='block';admin.style.display='none';mStaff.className='active';mAdmin.className=''}
+function showAdmin(){staff.style.display='none';admin.style.display='block';mStaff.className='';mAdmin.className='active';if(authed){login.style.display='none';adminIsi.style.display='block';load()}}
+function cekKode(){let k=getKode();if(kode.value==k.pass){authed=true;login.style.display='none';adminIsi.style.display='block';load()}else loginErr.textContent='Passcode salah bes'}
+function logout(){authed=false;login.style.display='block';adminIsi.style.display='none';kode.value='';showStaff()}
+function gantiKode(){let k=getKode();
+if(oldPass.value!=k.pass)return alert('Langkah 1 salah: Passcode Lama salah bes');
+if(verCode.value!=k.ver)return alert('Langkah 2 salah: Kode Verifikasi salah bes');
+if(!newPass.value)return alert('Isi Passcode Baru dulu bes');
+saveKode({pass:newPass.value,ver:k.ver});oldPass.value='';verCode.value='';newPass.value='';
+alert('Passcode baru tersimpan! Mulai sekarang login pakai passcode baru itu ya')}
 function setTab(t,el){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.className='');el.className='blue';render()}
 async function load(){list.innerHTML='<div class="card">Memuat...</div>';data=await(await fetch(API)).json();render()}
 function nunggak(x){return x.status=='Disetujui'&&tgl(x.tempo)<new Date().toISOString().slice(0,10)&&x.sisa>0}
@@ -70,6 +96,6 @@ async function kirim(){
 if(!nama.value||!nik.value||!hp.value||!pinjam.value)return alert('Nama, NIK, HP, Jumlah wajib diisi bes');
 let total=hitung(),b=+bulan.value||1;
 let body={action:'tambah',nama:nama.value,nik:nik.value,foto:await bacaFoto(),hp:hp.value,alamat:alamat.value,pekerjaan:pekerjaan.value,tempat:tempat.value,penghasilan:+penghasilan.value||0,jenis:jenis.value,pinjam:+pinjam.value,total:total,angsuran:total/b,tanggal:tanggal.value,bulan:b,tempo:tempo(tanggal.value,b)};
-await fetch(API,{method:'POST',body:JSON.stringify(body)});alert('Pengajuan terkirim, menunggu persetujuan Admin');setMode('admin')}
-tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
+await fetch(API,{method:'POST',body:JSON.stringify(body)});alert('Pengajuan terkirim, menunggu persetujuan Admin')}
+tanggal.value=new Date().toISOString().slice(0,10);hitung();
 </script></body></html>
