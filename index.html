@@ -38,9 +38,9 @@ const API="https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7
 let data=[];
 const rp=n=>"Rp "+Number(n||0).toLocaleString('id-ID');
 document.getElementById('fTanggal').value=new Date().toISOString().slice(0,10);
-function tempoDari(tanggal,bulan){let d=new Date(tanggal+"T00:00:00");d.setMonth(d.getMonth()+Number(bulan));return d.toISOString().slice(0,10)}
-function preview(){let t=document.getElementById('fTanggal').value,b=document.getElementById('fBulan').value;document.getElementById('preview').innerText=t?("Jatuh tempo: "+tempoDari(t,b)):""}
-document.getElementById('fTanggal').onchange=preview;document.getElementById('fBulan').onchange=preview;preview();
+function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+document.getElementById('fTanggal').value=fmt(new Date());
+function tempoDari(tanggal,bulan){let d=new Date(tanggal+"T00:00:00");d.setMonth(d.getMonth()+Number(bulan));return fmt(d)}document.getElementById('fTanggal').onchange=preview;document.getElementById('fBulan').onchange=preview;preview();
 function setMode(m){document.getElementById('staffArea').classList.toggle('hidden',m!=='staff');document.getElementById('adminArea').classList.toggle('hidden',m!=='admin');document.getElementById('mStaff').classList.toggle('active',m==='staff');document.getElementById('mAdmin').classList.toggle('active',m==='admin');document.getElementById('who').innerText=m.toUpperCase();if(m==='admin')loadData()}
 function showTab(n){['Nasabah','Pinjaman','Setuju'].forEach(x=>document.getElementById('view'+x).classList.add('hidden'));document.getElementById('view'+(n=='nasabah'?'Nasabah':n=='pinjaman'?'Pinjaman':'Setuju')).classList.remove('hidden');document.getElementById('tNas').classList.toggle('active',n=='nasabah');document.getElementById('tPin').classList.toggle('active',n=='pinjaman');document.getElementById('tSet').classList.toggle('active',n=='setuju')}
 async function post(d){await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)})}
