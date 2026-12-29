@@ -143,6 +143,7 @@ body.masuk #burger{display:none!important}
 <h3>Riwayat Transaksi</h3><div id="listTransaksi"></div>
 <button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Beranda</button>
 <button class="btn unduh" onclick="unduhCashflow()">⬇️ Unduh Excel Cashflow Ini Saja</button>
+<button class="btn ok" onclick="masukkanDataLama()">📥 Masukkan Data Lama ke Cashflow</button>
 </div></div>
 
 <div id="pengaturan" class="card" style="display:none"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Beranda</button>
@@ -194,6 +195,18 @@ function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
 function getTimeout(){let v=localStorage.getItem('nosakbid_admin_timeout');return v===null?1:Number(v)}
 function getTransaksi(){try{return JSON.parse(localStorage.getItem('nosakbid_transaksi')||'[]')}catch(e){return[]}}
 function catatTransaksi(tipe,nominal,x){let t=getTransaksi();t.unshift({tanggal:new Date().toISOString().slice(0,10),tipe:tipe,nominal:Number(nominal)||0,nama:x?x.nama:'',nomor:x?(x.nomor||''):''});localStorage.setItem('nosakbid_transaksi',JSON.stringify(t))}
+function masukkanDataLama(){
+if(localStorage.getItem('nosakbid_data_lama'))return showToast('Data lama udah pernah dimasukin bes',3000);
+let tr=getTransaksi(),sudahAda=new Set(tr.map(t=>t.nomor));
+data.filter(x=>x.status=='Disetujui'&&!sudahAda.has(x.nomor)).forEach(x=>{
+tr.push({tanggal:tgl(x.tanggal),tipe:'Keluar',nominal:Number(x.pinjam||0),nama:x.nama,nomor:x.nomor||''});
+let masuk=Number(x.total||0)-Number(x.sisa||0);
+if(masuk>0)tr.push({tanggal:tgl(x.tanggal),tipe:'Masuk',nominal:masuk,nama:x.nama,nomor:x.nomor||''});
+});
+tr.sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+localStorage.setItem('nosakbid_transaksi',JSON.stringify(tr));
+localStorage.setItem('nosakbid_data_lama','1');
+renderCashflow();showToast('✅ Data lama masuk ke Cashflow',3500)}
 const rp=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
 const tgl=s=>String(s||'').slice(0,10);
 const angka=s=>Number(String(s||'').replace(/\D/g,''))||0;
@@ -331,7 +344,7 @@ isiCashflow.innerHTML=`
 <div class="kotak">📈 Keuntungan Bunga<b class="green">${rp(bunga)}</b><small>dari pinjaman aktif</small></div>
 </div>
 <h3>Cashflow per Bulan</h3>
-${tabelBulan?`<table><tr><th>Bulan</th><th>Keluar</th><th>Masuk</th><th>Selisih</th></tr>${tabelBulan}</table>`:'<div class="muted">Belum ada transaksi kesimpen. Nanti tiap Setujui pinjaman sama Bayar Angsuran otomatis masuk sini ya bes</div>'}`;
+${tabelBulan?`<table><tr><th>Bulan</th><th>Keluar</th><th>Masuk</th><th>Selisih</th></tr>${tabelBulan}</table>`:'<div class="muted">Belum ada transaksi kesimpen. Klik tombol Masukkan Data Lama di bawah ya bes</div>'}`;
 let tr=transaksiTerfilter();
 listTransaksi.innerHTML=tr.length?'<table><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th></tr>'+tr.map(t=>`<tr><td>${t.tanggal}</td><td>${t.tipe=='Masuk'?'💰 Masuk':'💸 Keluar'} • ${t.nama||'-'}<br><small>${t.nomor||''}</small></td><td class="${t.tipe=='Masuk'?'green':'red'}">${t.tipe=='Masuk'?'+':'-'}${rp(t.nominal)}</td></tr>`).join('')+'</table>'
 :'<div class="muted">Belum ada transaksi di filter ini</div>'}
