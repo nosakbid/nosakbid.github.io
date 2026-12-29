@@ -7,9 +7,6 @@
 .mode,.tabs{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:700;min-width:70px}
 .active{outline:3px solid #2563eb}.blue{background:#2563eb!important;color:#fff}
 .card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.menuBesar{display:block;width:100%;text-align:left;padding:20px;border:0;border-radius:18px;margin:12px 0;font-size:19px;font-weight:800;background:#eff6ff;color:#1d4ed8;cursor:pointer}
-.menuBesar small{display:block;font-size:14px;font-weight:400;color:#555;margin-top:5px}
-.menuKunci{background:#f1f5f9;color:#64748b}
 .badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}.nunggak{background:#ffe4e6;color:#e11d48}
 .red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#777;font-size:14px}
 .warn{background:#fff7ed;border:2px solid #f97316;color:#9a3412;padding:14px;border-radius:14px;font-weight:700;margin:12px 0}
@@ -19,9 +16,9 @@ label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;
 .ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.grey{background:#e2e8f0}.unduh{background:#7c3aed;color:#fff}
 h3{margin:18px 0 4px;color:#2563eb}.lock{text-align:center;padding:30px 16px}.lock input{font-size:22px;text-align:center;letter-spacing:6px}
 .row{display:flex;gap:8px}.row>*{flex:1}
-#drawer{position:fixed;left:0;top:0;bottom:0;width:250px;background:#fff;z-index:9;padding:18px;box-shadow:2px 0 20px rgba(0,0,0,.2);display:none}
-#drawer button{display:block;width:100%;text-align:left;padding:13px;border:0;background:#f8fafc;border-radius:10px;margin:6px 0;font-weight:700}
-#burger{position:absolute;left:14px;top:14px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;display:none}
+#drawer{position:fixed;left:0;top:0;bottom:0;width:270px;background:#fff;z-index:9;padding:18px;box-shadow:2px 0 20px rgba(0,0,0,.2);display:none;overflow:auto}
+#drawer button{display:block;width:100%;text-align:left;padding:13px;border:0;background:#f8fafc;border-radius:10px;margin:6px 0;font-weight:700;cursor:pointer}
+#burger{position:absolute;left:14px;top:14px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;display:none;cursor:pointer}
 .top .judul{margin-left:52px}.small{font-size:13px;padding:8px 10px}
 table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}td:first-child{width:42%;color:#555;font-weight:700;background:#f8fafc}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px;box-shadow:0 -2px 15px rgba(0,0,0,.12);z-index:8}
@@ -44,21 +41,15 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <button class="btn blue" style="width:100%;padding:14px" onclick="cekKodeStaff()">Masuk</button><div id="loginStaffErr" class="red"></div></div>
 
 <div id="staffIsi" style="display:none">
-<div id="menuAwalStaff"><div class="card"><h2>Menu Utama Staff</h2>
-<button class="menuBesar" onclick="bukaDataStaff()">📋 Data Nasabah<small>Lihat pengajuan, status, dan print surat perjanjian</small></button>
-<button class="menuBesar" onclick="bukaForm()">➕ Ajukan Pinjaman<small>Input pengajuan nasabah baru</small></button>
-<button class="menuBesar" onclick="bukaDataStaff()">🧾 Mutasi Pembayaran<small>Buka Data Nasabah, lalu klik Mutasi Pembayaran di nasabahnya</small></button>
-<button class="menuBesar menuKunci" onclick="menuTerkunci()">⏳ Menunggu / Diproses 🔒</button>
-<button class="menuBesar menuKunci" onclick="menuTerkunci()">✅ Aktif / Disetujui 🔒</button>
-<button class="menuBesar menuKunci" onclick="menuTerkunci()">🔴 Nunggak 🔒</button>
-<button class="menuBesar menuKunci" onclick="menuTerkunci()">📅 Jatuh Tempo 🔒</button>
-<button class="menuBesar menuKunci" onclick="menuTerkunci()">❌ Ditolak 🔒</button>
-<button class="menuBesar menuKunci" onclick="menuTerkunci()">⚙️ Pengaturan 🔒</button>
-<button class="btn grey" onclick="logoutStaff()">Keluar Staff</button>
+<div id="menuAwalStaff"><div class="card" style="text-align:center;padding:36px 16px">
+<div style="font-size:44px">🏠</div><h2>Beranda Staff</h2>
+<div class="muted">Klik menu <b>☰ di pojok kiri atas</b> buat buka Data Nasabah, Ajukan Pinjaman, dan Mutasi Pembayaran ya bes</div>
+<br><button class="btn blue" style="padding:14px 22px" onclick="bukaDrawer()">☰ Buka Menu</button>
+<br><button class="btn grey" onclick="logoutStaff()">Keluar Staff</button>
 </div></div>
 
 <div id="berandaStaff" style="display:none">
-<div class="card"><button class="btn grey" onclick="kembaliMenuStaff()">🏠 Selesai Pantau, Kembali ke Menu Utama</button>
+<div class="card"><button class="btn grey" onclick="kembaliMenuStaff()">🏠 Selesai Pantau, Kembali ke Beranda</button>
 <input id="cariStaff" placeholder="🔍 Cari nomor pengajuan / nama, misal NB-0001" oninput="renderStaff()">
 <button class="btn unduh" onclick="unduhMenuStaff()">⬇️ Unduh Excel Data Ini Saja</button></div>
 <div class="tabs"><button onclick="setTabStaff('Semua',this)" class="blue">Semua</button><button onclick="setTabStaff('Menunggu',this)">Diproses</button><button onclick="setTabStaff('Disetujui',this)">Disetujui</button><button onclick="setTabStaff('Ditolak',this)">Ditolak</button></div>
@@ -85,7 +76,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <label>Tenor (Bulan)</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
 <div id="info" class="muted"></div>
 <button class="btn blue" style="width:100%;padding:15px" onclick="preview()">Lihat Data</button>
-<button class="btn grey" style="width:100%;padding:13px" onclick="kembaliMenuStaff()">⬅️ Kembali ke Menu Utama</button>
+<button class="btn grey" style="width:100%;padding:13px" onclick="kembaliMenuStaff()">⬅️ Kembali ke Beranda</button>
 </div></div>
 
 <div id="previewStaff" style="display:none"><div class="card"><h2>Cek Data Pengajuan</h2><div id="isiPreview"></div>
@@ -100,24 +91,20 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <button class="btn blue" style="width:100%;padding:14px" onclick="cekKode()">Masuk</button><div id="loginErr" class="red"></div></div>
 
 <div id="adminIsi" style="display:none">
-<div id="adminUtama"><div class="card"><h2>Menu Utama Admin</h2>
-<button class="menuBesar" onclick="menuAdmin('Semua')">📋 Semua Data</button>
-<button class="menuBesar" onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses</button>
-<button class="menuBesar" onclick="menuAdmin('Disetujui')">✅ Aktif / Disetujui</button>
-<button class="menuBesar" onclick="menuAdmin('Nunggak')">🔴 Nunggak</button>
-<button class="menuBesar" onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo</button>
-<button class="menuBesar" onclick="menuAdmin('Ditolak')">❌ Ditolak</button>
-<button class="menuBesar" onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
-<div class="muted">Mau unduh file? Masuk dulu ke menunya, tombol unduh ada di dalam data itu aja</div>
+<div id="adminUtama"><div class="card" style="text-align:center;padding:36px 16px">
+<div style="font-size:44px">🏠</div><h2>Beranda Admin</h2>
+<div class="muted">Klik menu <b>☰ di pojok kiri atas</b> buat buka Semua Data, Nunggak, Jatuh Tempo, Pengaturan, dan menu lainnya ya bes</div>
+<br><button class="btn blue" style="padding:14px 22px" onclick="bukaDrawer()">☰ Buka Menu</button>
+<br><button class="btn grey" onclick="logout()">Keluar Admin</button>
 </div></div>
 
 <div id="adminListWrap" style="display:none">
-<div class="card"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Menu Utama</button>
+<div class="card"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Beranda</button>
 <input id="cariAdmin" placeholder="🔍 Cari nomor pengajuan / nama / NIK" oninput="render()">
 <button class="btn unduh" onclick="unduhMenuAdmin()">⬇️ Unduh Excel Data Ini Saja</button></div>
 <div id="list"></div></div>
 
-<div id="pengaturan" class="card" style="display:none"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Menu Utama</button>
+<div id="pengaturan" class="card" style="display:none"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Beranda</button>
 <h3>⚙️ Pengaturan</h3>
 <label>Bunga (%) untuk pengajuan baru</label><input id="bungaInput" type="number">
 <button class="btn blue small" onclick="simpanBunga()">Simpan Bunga</button>
@@ -165,18 +152,21 @@ function alamatLengkap(){return jalan.value+', RT '+rt.value+'/RW '+rw.value+', 
 function pekerjaanFinal(){return pekerjaan.value=='Lainnya'?lainnya.value:pekerjaan.value}
 function bukaDrawer(){drawer.style.display='block';
 if(authed&&admin.style.display!='none'){drawerJudul.textContent='Menu Admin';drawerIsi.innerHTML=`
+<button onclick="selesaiPantau()">🏠 Beranda</button>
 <button onclick="menuAdmin('Semua')">📋 Semua Data</button><button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses</button>
 <button onclick="menuAdmin('Disetujui')">✅ Aktif / Disetujui</button><button onclick="menuAdmin('Ditolak')">❌ Ditolak</button>
 <button onclick="menuAdmin('Nunggak')">🔴 Nunggak</button><button onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo</button>
-<button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button><button onclick="selesaiPantau()">🏠 Selesai Pantau</button>`}
+<button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
+<button onclick="drawer.style.display='none';logout()">🚪 Keluar Admin</button>`}
 else{drawerJudul.textContent='Menu Staff';drawerIsi.innerHTML=`
+<button onclick="kembaliMenuStaff()">🏠 Beranda</button>
 <button onclick="drawer.style.display='none';bukaDataStaff()">📋 Data Nasabah</button>
 <button onclick="drawer.style.display='none';bukaForm()">➕ Ajukan Pinjaman</button>
 <button onclick="drawer.style.display='none';bukaDataStaff()">🧾 Mutasi Pembayaran</button>
 <button onclick="menuTerkunci()">⏳ Menunggu / Diproses 🔒</button><button onclick="menuTerkunci()">✅ Aktif / Disetujui 🔒</button>
 <button onclick="menuTerkunci()">🔴 Nunggak 🔒</button><button onclick="menuTerkunci()">📅 Jatuh Tempo 🔒</button>
-<button onclick="menuTerkunci()">⚙️ Pengaturan 🔒</button>
-<button onclick="drawer.style.display='none';kembaliMenuStaff()">🏠 Selesai Pantau</button>`}}
+<button onclick="menuTerkunci()">❌ Ditolak 🔒</button><button onclick="menuTerkunci()">⚙️ Pengaturan 🔒</button>
+<button onclick="drawer.style.display='none';logoutStaff()">🚪 Keluar Staff</button>`}}
 function showStaff(){if(authed)logout();mutasiWrap.style.display='none';staff.style.display='block';admin.style.display='none';mStaff.className='active';mAdmin.className='';
 burger.style.display=staffAuthed?'block':'none';if(staffAuthed)kembaliMenuStaff();load()}
 function showAdmin(){if(staffAuthed)logoutStaff();mutasiWrap.style.display='none';staff.style.display='none';admin.style.display='block';mStaff.className='';mAdmin.className='active';
@@ -229,7 +219,7 @@ function renderStaff(){s1.textContent=data.filter(x=>x.status=='Menunggu').lengt
 let f=dataStaff();listStaff.innerHTML=f.length?f.map(x=>kartu(x,false)).join(''):'<div class="card">Belum ada pengajuan</div>'}
 function render(){renderStaff();let f=dataAdmin();
 list.innerHTML='<div class="card"><b>Menu: '+tab+'</b> • '+f.length+' data</div>'+(f.length?f.map(x=>kartu(x,true)).join(''):'<div class="card">Belum ada data</div>')}
-async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});await load();selesaiPantau();showToast('✅ Berhasil, balik ke Menu Utama Admin',3500)}
+async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});await load();selesaiPantau();showToast('✅ Berhasil, balik ke Beranda Admin',3500)}
 async function tolak(row){let alasan=prompt('Alasan ditolak apa bes? Staff nanti bisa liat ini');if(!alasan)return;await fetch(API,{method:'POST',body:JSON.stringify({action:'tolak',row,alasan})});await load();selesaiPantau()}
 function bukaBayar(row){let x=data.find(d=>d.row==row);if(!x)return;rowBayar=row;
 let totalKali=totalPeriode(x),sudah=sudahKali(x),ke=sudah+1;
@@ -247,7 +237,7 @@ isiBayar.innerHTML=`${peringatan(x)}<table>
 adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='none';bayarWrap.style.display='block';window.scrollTo(0,0)}
 function tutupBayar(){bayarWrap.style.display='none';adminListWrap.style.display='block';render()}
 async function konfirmasiBayar(){if(!rowBayar)return;showToast('⏳ Menyimpan pembayaran...');
-await fetch(API,{method:'POST',body:JSON.stringify({action:'bayar',row:rowBayar})});rowBayar=null;await load();selesaiPantau();showToast('✅ Pembayaran tersimpan, balik ke Menu Utama Admin',4000)}
+await fetch(API,{method:'POST',body:JSON.stringify({action:'bayar',row:rowBayar})});rowBayar=null;await load();selesaiPantau();showToast('✅ Pembayaran tersimpan, balik ke Beranda Admin',4000)}
 function bukaMutasi(row,asal){let x=data.find(d=>d.row==row);if(!x)return;rowMutasi=row;asalMutasi=asal;
 let totalKali=totalPeriode(x),sudah=sudahKali(x),sudahRp=Number(x.total)-Number(x.sisa),kurangKali=Math.max(0,totalKali-sudah);
 let persen=x.total?Math.round(sudahRp/Number(x.total)*100):0;
@@ -310,7 +300,7 @@ function kirim(){let total=hitung(),per=periode();
 let body={action:'tambah',nama:nama.value,nik:nik.value,fotoKtp:'',fotoNasabah:'',alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:Math.round(total/per),tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:''};
 kembaliMenuStaff();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
 fetch(API,{method:'POST',body:JSON.stringify(body)})
-.then(()=>{showToast('✅ Pengajuan terkirim, balik ke Menu Utama Staff',4000);load()})
+.then(()=>{showToast('✅ Pengajuan terkirim, balik ke Beranda Staff',4000);load()})
 .catch(()=>showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000))}
 tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
 </script></body></html>
