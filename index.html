@@ -5,47 +5,73 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <style>
-*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:#f1f5f9;padding-bottom:80px}
-.top{background:#2563eb;color:#fff;padding:18px 16px 20px;border-radius:0 0 28px 28px;position:relative}.top h1{margin:0;font-size:30px}
-.stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;background:#2f7bff;text-align:center;padding:12px;border-radius:16px}
-.tabs{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#e2e8f0;font-weight:700;min-width:70px;cursor:pointer}
-.blue{background:#2563eb!important;color:#fff}
-.card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}.nunggak{background:#ffe4e6;color:#e11d48}
-.red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#777;font-size:14px}
-.notif{color:#e11d48;font-weight:900;font-size:17px}
-.warn{background:#fff7ed;border:2px solid #f97316;color:#9a3412;padding:14px;border-radius:14px;font-weight:700;margin:12px 0}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial}
+body{margin:0;padding-bottom:80px;color:#1e293b;background:linear-gradient(160deg,#f8f5ee 0%,#eef2f7 55%,#e8edf5 100%);min-height:100vh}
+.top{background:linear-gradient(135deg,#0b1226 0%,#16224a 55%,#1e3266 100%);color:#fff;padding:26px 22px 24px;border-radius:0 0 34px 34px;position:relative;box-shadow:0 18px 40px rgba(11,18,38,.35);border-bottom:3px solid #c9a227}
+.top h1{margin:0;font-size:34px;letter-spacing:1px;background:linear-gradient(90deg,#f6d365,#c9a227,#f9e29c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top .judul div{color:#cbd5e1;font-size:14px;letter-spacing:.4px}
+.stats{display:flex;gap:12px;margin-top:18px}
+.stat{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.45);backdrop-filter:blur(6px);text-align:center;padding:14px;border-radius:18px}
+.stat b{font-size:24px;color:#f6d365}.stat small{color:#e2e8f0;letter-spacing:.5px}
+.tabs{display:flex;gap:8px;padding:14px 14px 0;flex-wrap:wrap}
+.tabs button{flex:1;padding:12px 6px;border:1px solid #e2e8f0;border-radius:99px;background:#fff;font-weight:700;min-width:70px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);color:#334155}
+.tabs button:hover{border-color:#c9a227}
+.blue{background:linear-gradient(135deg,#1e3266,#2563eb)!important;color:#fff!important;border-color:transparent!important}
+.card{background:rgba(255,255,255,.96);margin:14px;padding:20px;border-radius:22px;box-shadow:0 14px 34px rgba(15,23,42,.10);border:1px solid rgba(201,162,39,.25)}
+.card h2{color:#16224a;margin-top:0}
+.badge{float:right;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.nunggak{background:#ffe4e6;color:#e11d48}
+.red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#64748b;font-size:14px}
+.notif{color:#f87171;font-weight:900;font-size:17px}
+.warn{background:#fff7ed;border:1.5px solid #f97316;color:#9a3412;padding:14px;border-radius:16px;font-weight:700;margin:12px 0}
 .danger{background:#fff1f2;border-color:#e11d48;color:#9f1239}
-input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0;cursor:pointer}
-.ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.grey{background:#e2e8f0}.unduh{background:#7c3aed;color:#fff}
-h3{margin:18px 0 4px;color:#2563eb}.lock{max-width:460px;margin:24px auto;text-align:center;padding:30px 20px}.lock input{font-size:18px;text-align:center}
+input,select,textarea{width:100%;padding:13px 15px;margin:8px 0;border:1.5px solid #e2e8f0;border-radius:14px;font-size:16px;background:#fbfcfe;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#c9a227;box-shadow:0 0 0 4px rgba(201,162,39,.18);background:#fff}
+label{font-size:13px;font-weight:700;color:#475569;letter-spacing:.3px}
+.btn{border:0;padding:11px 16px;border-radius:12px;font-weight:700;margin:5px 5px 0 0;cursor:pointer;box-shadow:0 6px 16px rgba(15,23,42,.12);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.ok{background:linear-gradient(135deg,#15803d,#22c55e);color:#fff}
+.no{background:linear-gradient(135deg,#be123c,#f43f5e);color:#fff}
+.grey{background:#e8edf5;color:#334155}
+.unduh{background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff}
+h3{margin:20px 0 4px;color:#16224a;border-left:4px solid #c9a227;padding-left:10px}
+.lock{max-width:460px;margin:34px auto;text-align:center;padding:38px 26px;border-top:5px solid #c9a227}
+.lock h2{font-size:28px}.lock input{font-size:18px;text-align:center}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.kepala h2{margin:4px 0}.cariKecil{width:230px!important;max-width:60%;padding:10px!important;margin:0!important;font-size:14px!important}
-#drawer{position:fixed;left:0;top:0;bottom:0;width:270px;background:#fff;z-index:9;padding:18px;box-shadow:2px 0 20px rgba(0,0,0,.2);display:none;overflow:auto}
-#drawer button{display:block;width:100%;text-align:left;padding:13px;border:0;background:#f8fafc;border-radius:10px;margin:6px 0;font-weight:700;cursor:pointer}
-#burger{position:absolute;left:14px;top:14px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;display:none;cursor:pointer}
-.top .judul{margin-left:52px}.small{font-size:13px;padding:8px 10px}
-table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;text-align:left}td:first-child{color:#555;font-weight:700}
-.detail td:first-child{width:42%;background:#f8fafc}
-.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px;box-shadow:0 -2px 15px rgba(0,0,0,.12);z-index:8}
+.kepala h2{margin:4px 0}
+.cariKecil{width:230px!important;max-width:60%;padding:10px 14px!important;margin:0!important;font-size:14px!important;border-radius:99px!important}
+#drawer{position:fixed;left:0;top:0;bottom:0;width:275px;z-index:9;padding:22px 18px;overflow:auto;display:none;color:#e2e8f0;background:linear-gradient(180deg,#0b1226 0%,#16224a 60%,#1e3266 100%);box-shadow:8px 0 34px rgba(11,18,38,.4);border-right:2px solid rgba(201,162,39,.5)}
+#drawer h2{color:#f6d365;letter-spacing:.5px}
+#drawer button{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:#f1f5f9;border-radius:14px;margin:7px 0;font-weight:600;cursor:pointer}
+#drawer button:hover{background:rgba(201,162,39,.22);border-color:rgba(201,162,39,.6)}
+#burger{position:absolute;left:14px;top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(201,162,39,.6);color:#f6d365;border-radius:12px;padding:8px 13px;font-size:18px;display:none;cursor:pointer}
+.top .judul{margin-left:54px}.small{font-size:13px;padding:8px 12px}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td,th{padding:11px 9px;border-bottom:1px solid #eef2f7;vertical-align:top;text-align:left}
+th{color:#16224a;background:#f8f5ee}
+td:first-child{color:#475569;font-weight:700}
+.detail td:first-child{width:42%;background:#f8fafc;border-radius:8px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);padding:12px 14px;box-shadow:0 -8px 28px rgba(15,23,42,.14);z-index:8}
 .sticky button{width:100%;padding:16px;font-size:17px}
-.bar{height:16px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:#16a34a}
-#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#111827;color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;z-index:20;display:none}
-.kotak2{display:flex;gap:10px;flex-wrap:wrap}.kotak{flex:1;min-width:140px;background:#f8fafc;border-radius:14px;padding:14px;text-align:center}
-.kotak b{font-size:18px;display:block;margin-top:4px}
-.donatWrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
-.donat{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
-.donatDalam{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.donatDalam b{font-size:26px}
+.bar{height:16px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:linear-gradient(90deg,#15803d,#22c55e)}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:linear-gradient(135deg,#0b1226,#1e3266);border:1px solid rgba(201,162,39,.6);color:#fff;padding:16px;border-radius:16px;text-align:center;font-weight:700;z-index:20;display:none;box-shadow:0 16px 38px rgba(11,18,38,.4)}
+.kotak2{display:flex;gap:12px;flex-wrap:wrap}
+.kotak{flex:1;min-width:140px;background:linear-gradient(160deg,#fbfcfe,#f3f6fb);border:1px solid rgba(201,162,39,.3);border-radius:18px;padding:16px;text-align:center}
+.kotak b{font-size:18px;display:block;margin-top:5px}
+.donatWrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 0}
+.donat{width:200px;height:200px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 18px 38px rgba(15,23,42,.22)}
+.donatDalam{width:124px;height:124px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 0 0 2px rgba(201,162,39,.35)}
+.donatDalam b{font-size:28px;color:#16224a}
 .titik{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
 @media(min-width:900px){
-body.masuk{padding-left:270px}
+body.masuk{padding-left:275px}
 body.masuk #drawer{display:block!important}
 body.masuk #burger{display:none!important}
 .top .judul{margin-left:0}
-.sticky{left:270px}
+.sticky{left:275px}
+.card{margin:16px 22px}
 }
 </style></head><body>
 <div id="toast"></div>
@@ -53,15 +79,15 @@ body.masuk #burger{display:none!important}
 <button onclick="tutupDrawer()">Tutup</button></div>
 
 <div class="top"><button id="burger" onclick="bukaDrawer()">☰</button>
-<div class="judul"><h1>NosakBid</h1><div>Pinjaman Harian, Mingguan & Bulanan</div></div>
-<div class="stats"><div class="stat"><b id="s1">0</b><br><small>Diproses</small></div><div class="stat"><b id="s2">0</b><br><small>Aktif</small></div><div class="stat"><b id="s3">0</b><br><small>Nunggak</small></div></div></div>
+<div class="judul"><h1>✦ NosakBid</h1><div>Premium • Pinjaman Harian, Mingguan & Bulanan</div></div>
+<div class="stats"><div class="stat"><b id="s1">0</b><br><small>DIPROSES</small></div><div class="stat"><b id="s2">0</b><br><small>AKTIF</small></div><div class="stat"><b id="s3">0</b><br><small>NUNGGAK</small></div></div></div>
 
-<div id="loginAwal" class="card lock"><h2>🔒 Login NosakBid</h2>
+<div id="loginAwal" class="card lock"><div style="font-size:42px">👑</div><h2>Login NosakBid</h2>
 <div class="muted">Username <b>Admin</b> buat Admin, <b>Staff</b> buat Staff</div>
 <form onsubmit="login(event)">
 <label>Username</label><input id="username" autocomplete="username" placeholder="Admin / Staff">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="•••••">
-<button class="btn blue" type="submit" style="width:100%;padding:14px">Masuk</button>
+<button class="btn blue" type="submit" style="width:100%;padding:15px;font-size:16px">Masuk ✦</button>
 <div id="loginErr" class="red" style="min-height:22px;margin-top:8px"></div>
 </form></div>
 
@@ -88,7 +114,7 @@ body.masuk #burger{display:none!important}
 <button class="btn grey" onclick="kembaliMenuStaff()">🏠 Selesai, Kembali ke Data Nasabah</button></div>
 <div id="listBayarStaff"></div></div>
 
-<div id="formStaff" style="display:none"><div class="card"><h2>Form Pengajuan Baru</h2>
+<div id="formStaff" style="display:none"><div class="card"><h2>✦ Form Pengajuan Baru</h2>
 <h3>Data Pribadi Sesuai KTP</h3>
 <label>Nama Lengkap</label><input id="nama">
 <label>No. KTP / NIK</label><input id="nik" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'').slice(0,16)">
@@ -119,8 +145,8 @@ body.masuk #burger{display:none!important}
 </div>
 
 <div id="admin" style="display:none">
-<div id="adminUtama"><div class="card" style="text-align:center;padding:36px 16px">
-<div style="font-size:44px">🏠</div><h2>Beranda Admin</h2>
+<div id="adminUtama"><div class="card" style="text-align:center;padding:42px 16px">
+<div style="font-size:48px">👑</div><h2>Beranda Admin</h2>
 <div class="muted" id="infoBerandaAdmin">Pilih menu di sebelah kiri ya bes</div>
 <div id="infoNotifAdmin" style="margin-top:10px"></div>
 <div id="tombolBalikStaff"></div>
@@ -246,7 +272,7 @@ function isiDrawer(){
 let jMenunggu=data.filter(x=>x.status=='Menunggu').length;
 let jNunggak=data.filter(nunggak).length;
 let jTempo=data.filter(jatuhTempo).length;
-if(authed){drawerJudul.innerHTML='Menu Admin'+(jMenunggu+jNunggak>0?' <span class="notif">*</span>':'');drawerIsi.innerHTML=`
+if(authed){drawerJudul.innerHTML='✦ Menu Admin'+(jMenunggu+jNunggak>0?' <span class="notif">*</span>':'');drawerIsi.innerHTML=`
 <button onclick="selesaiPantau()">🏠 Beranda</button>
 <button onclick="menuAdmin('Semua')">📋 Semua Data</button>
 <button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses${tanda(jMenunggu)}</button>
@@ -259,7 +285,7 @@ if(authed){drawerJudul.innerHTML='Menu Admin'+(jMenunggu+jNunggak>0?' <span clas
 <button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
 ${dariStaff?'<button onclick="kembaliKeStaff()">⬅️ Kembali ke Staff</button>':''}
 <button onclick="logout()">🚪 Keluar Admin</button>`}
-else{drawerJudul.textContent='Menu Staff';drawerIsi.innerHTML=`
+else{drawerJudul.textContent='✦ Menu Staff';drawerIsi.innerHTML=`
 <button onclick="menuStaff('Semua')">📋 Data Nasabah</button>
 <button onclick="tutupDrawer();bukaForm()">➕ Ajukan Pinjaman</button>
 <button onclick="bukaPembayaranStaff()">💰 Pembayaran</button>
