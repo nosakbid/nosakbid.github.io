@@ -6,18 +6,22 @@
 <meta http-equiv="Expires" content="0">
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',system-ui,Arial}
-body{margin:0;padding-bottom:80px;color:#1e293b;background:linear-gradient(160deg,#f8f5ee 0%,#eef2f7 55%,#e8edf5 100%);min-height:100vh}
+body{margin:0;padding-bottom:80px;color:#1e293b;background:linear-gradient(160deg,#f8f5ee 0%,#eef2f7 55%,#e8edf5 100%);min-height:100vh;transition:background .25s,color .25s}
 .top{background:linear-gradient(135deg,#0b1226 0%,#16224a 55%,#1e3266 100%);color:#fff;padding:26px 22px 24px;border-radius:0 0 34px 34px;position:relative;box-shadow:0 18px 40px rgba(11,18,38,.35);border-bottom:3px solid #c9a227}
-.top h1{margin:0;font-size:34px;letter-spacing:1px;background:linear-gradient(90deg,#f6d365,#c9a227,#f9e29c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#e8c766,#b8912a);color:#0b1226;font-weight:900;font-size:21px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;box-shadow:0 10px 24px rgba(201,162,39,.4);flex:none}
+.top h1{margin:0;font-size:32px;letter-spacing:.5px;color:#fff}
 .top .judul div{color:#cbd5e1;font-size:14px;letter-spacing:.4px}
+#temaBtn{position:absolute;right:18px;top:22px;background:rgba(255,255,255,.1);border:1px solid rgba(201,162,39,.65);color:#f6d365;border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
+#temaBtn:hover{background:rgba(201,162,39,.25)}
 .stats{display:flex;gap:12px;margin-top:18px}
-.stat{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.45);backdrop-filter:blur(6px);text-align:center;padding:14px;border-radius:18px}
+.stat{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.45);text-align:center;padding:14px;border-radius:18px}
 .stat b{font-size:24px;color:#f6d365}.stat small{color:#e2e8f0;letter-spacing:.5px}
 .tabs{display:flex;gap:8px;padding:14px 14px 0;flex-wrap:wrap}
 .tabs button{flex:1;padding:12px 6px;border:1px solid #e2e8f0;border-radius:99px;background:#fff;font-weight:700;min-width:70px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);color:#334155}
 .tabs button:hover{border-color:#c9a227}
 .blue{background:linear-gradient(135deg,#1e3266,#2563eb)!important;color:#fff!important;border-color:transparent!important}
-.card{background:rgba(255,255,255,.96);margin:14px;padding:20px;border-radius:22px;box-shadow:0 14px 34px rgba(15,23,42,.10);border:1px solid rgba(201,162,39,.25)}
+.card{background:rgba(255,255,255,.97);margin:14px;padding:20px;border-radius:22px;box-shadow:0 14px 34px rgba(15,23,42,.10);border:1px solid rgba(201,162,39,.25)}
 .card h2{color:#16224a;margin-top:0}
 .badge{float:right;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700}
 .nunggak{background:#ffe4e6;color:#e11d48}
@@ -25,7 +29,7 @@ body{margin:0;padding-bottom:80px;color:#1e293b;background:linear-gradient(160de
 .notif{color:#f87171;font-weight:900;font-size:17px}
 .warn{background:#fff7ed;border:1.5px solid #f97316;color:#9a3412;padding:14px;border-radius:16px;font-weight:700;margin:12px 0}
 .danger{background:#fff1f2;border-color:#e11d48;color:#9f1239}
-input,select,textarea{width:100%;padding:13px 15px;margin:8px 0;border:1.5px solid #e2e8f0;border-radius:14px;font-size:16px;background:#fbfcfe;outline:none}
+input,select,textarea{width:100%;padding:13px 15px;margin:8px 0;border:1.5px solid #e2e8f0;border-radius:14px;font-size:16px;background:#fbfcfe;outline:none;color:#1e293b}
 input:focus,select:focus,textarea:focus{border-color:#c9a227;box-shadow:0 0 0 4px rgba(201,162,39,.18);background:#fff}
 label{font-size:13px;font-weight:700;color:#475569;letter-spacing:.3px}
 .btn{border:0;padding:11px 16px;border-radius:12px;font-weight:700;margin:5px 5px 0 0;cursor:pointer;box-shadow:0 6px 16px rgba(15,23,42,.12);transition:.15s}
@@ -35,8 +39,9 @@ label{font-size:13px;font-weight:700;color:#475569;letter-spacing:.3px}
 .grey{background:#e8edf5;color:#334155}
 .unduh{background:linear-gradient(135deg,#6d28d9,#9333ea);color:#fff}
 h3{margin:20px 0 4px;color:#16224a;border-left:4px solid #c9a227;padding-left:10px}
-.lock{max-width:460px;margin:34px auto;text-align:center;padding:38px 26px;border-top:5px solid #c9a227}
+.lock{max-width:460px;margin:34px auto!important;text-align:center;padding:38px 26px;border-top:5px solid #c9a227}
 .lock h2{font-size:28px}.lock input{font-size:18px;text-align:center}
+.lock .logo{margin:0 auto 14px;width:64px;height:64px;font-size:26px;border-radius:18px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .kepala h2{margin:4px 0}
@@ -45,14 +50,14 @@ h3{margin:20px 0 4px;color:#16224a;border-left:4px solid #c9a227;padding-left:10
 #drawer h2{color:#f6d365;letter-spacing:.5px}
 #drawer button{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:#f1f5f9;border-radius:14px;margin:7px 0;font-weight:600;cursor:pointer}
 #drawer button:hover{background:rgba(201,162,39,.22);border-color:rgba(201,162,39,.6)}
-#burger{position:absolute;left:14px;top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(201,162,39,.6);color:#f6d365;border-radius:12px;padding:8px 13px;font-size:18px;display:none;cursor:pointer}
+#burger{position:absolute;left:14px;top:24px;background:rgba(255,255,255,.1);border:1px solid rgba(201,162,39,.6);color:#f6d365;border-radius:12px;padding:8px 13px;font-size:18px;display:none;cursor:pointer}
 .top .judul{margin-left:54px}.small{font-size:13px;padding:8px 12px}
 table{width:100%;border-collapse:collapse;margin:10px 0}
 td,th{padding:11px 9px;border-bottom:1px solid #eef2f7;vertical-align:top;text-align:left}
 th{color:#16224a;background:#f8f5ee}
 td:first-child{color:#475569;font-weight:700}
 .detail td:first-child{width:42%;background:#f8fafc;border-radius:8px}
-.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);padding:12px 14px;box-shadow:0 -8px 28px rgba(15,23,42,.14);z-index:8}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);padding:12px 14px;box-shadow:0 -8px 28px rgba(15,23,42,.14);z-index:8}
 .sticky button{width:100%;padding:16px;font-size:17px}
 .bar{height:16px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:8px 0}
 .bar div{height:100%;background:linear-gradient(90deg,#15803d,#22c55e)}
@@ -65,6 +70,26 @@ td:first-child{color:#475569;font-weight:700}
 .donatDalam{width:124px;height:124px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 0 0 2px rgba(201,162,39,.35)}
 .donatDalam b{font-size:28px;color:#16224a}
 .titik{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+body.dark{background:linear-gradient(160deg,#070d1f 0%,#0b1226 55%,#101a38 100%);color:#e2e8f0}
+body.dark .card{background:rgba(22,34,74,.72);border-color:rgba(201,162,39,.35);box-shadow:0 14px 34px rgba(0,0,0,.45);color:#e2e8f0}
+body.dark .card h2,body.dark h3{color:#f6d365}
+body.dark .muted{color:#94a3b8}
+body.dark input,body.dark select,body.dark textarea{background:#0f1a3d;border-color:#2b3a6b;color:#f1f5f9}
+body.dark input:focus,body.dark select:focus,body.dark textarea:focus{background:#13224f;border-color:#c9a227}
+body.dark label{color:#cbd5e1}
+body.dark .tabs button{background:#16224a;border-color:#2b3a6b;color:#e2e8f0}
+body.dark .grey{background:#24335f;color:#e2e8f0}
+body.dark td,body.dark th{border-bottom-color:#24335f}
+body.dark th{background:#1a2952;color:#f6d365}
+body.dark td:first-child{color:#cbd5e1}
+body.dark .detail td:first-child{background:#13224f}
+body.dark .kotak{background:linear-gradient(160deg,#16224a,#101a38)}
+body.dark .donatDalam{background:#101a38;color:#e2e8f0}
+body.dark .donatDalam b{color:#f6d365}
+body.dark .bar{background:#24335f}
+body.dark .sticky{background:rgba(11,18,38,.95)}
+body.dark .warn{background:#2a1a08;color:#fdba74}
+body.dark .danger{background:#2a0f18;color:#fda4af}
 @media(min-width:900px){
 body.masuk{padding-left:275px}
 body.masuk #drawer{display:block!important}
@@ -72,22 +97,25 @@ body.masuk #burger{display:none!important}
 .top .judul{margin-left:0}
 .sticky{left:275px}
 .card{margin:16px 22px}
+.lock{margin:40px auto!important}
 }
+@media(max-width:640px){#temaBtn{top:auto;bottom:18px;right:16px;padding:7px 12px;font-size:13px}.top h1{font-size:26px}}
 </style></head><body>
 <div id="toast"></div>
 <div id="drawer"><h2 id="drawerJudul">Menu</h2><div id="drawerIsi"></div>
 <button onclick="tutupDrawer()">Tutup</button></div>
 
 <div class="top"><button id="burger" onclick="bukaDrawer()">☰</button>
-<div class="judul"><h1>✦ NosakBid</h1><div>Premium • Pinjaman Harian, Mingguan & Bulanan</div></div>
+<button id="temaBtn" onclick="toggleTema()">🌙 Dark Mode</button>
+<div class="judul brand"><div class="logo">NB</div><div><h1>NosakBid</h1><div>Pinjaman Harian, Mingguan & Bulanan</div></div></div>
 <div class="stats"><div class="stat"><b id="s1">0</b><br><small>DIPROSES</small></div><div class="stat"><b id="s2">0</b><br><small>AKTIF</small></div><div class="stat"><b id="s3">0</b><br><small>NUNGGAK</small></div></div></div>
 
-<div id="loginAwal" class="card lock"><div style="font-size:42px">👑</div><h2>Login NosakBid</h2>
+<div id="loginAwal" class="card lock"><div class="logo">NB</div><h2>Login NosakBid</h2>
 <div class="muted">Username <b>Admin</b> buat Admin, <b>Staff</b> buat Staff</div>
 <form onsubmit="login(event)">
 <label>Username</label><input id="username" autocomplete="username" placeholder="Admin / Staff">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="•••••">
-<button class="btn blue" type="submit" style="width:100%;padding:15px;font-size:16px">Masuk ✦</button>
+<button class="btn blue" type="submit" style="width:100%;padding:15px;font-size:16px">Masuk</button>
 <div id="loginErr" class="red" style="min-height:22px;margin-top:8px"></div>
 </form></div>
 
@@ -114,7 +142,7 @@ body.masuk #burger{display:none!important}
 <button class="btn grey" onclick="kembaliMenuStaff()">🏠 Selesai, Kembali ke Data Nasabah</button></div>
 <div id="listBayarStaff"></div></div>
 
-<div id="formStaff" style="display:none"><div class="card"><h2>✦ Form Pengajuan Baru</h2>
+<div id="formStaff" style="display:none"><div class="card"><h2>Form Pengajuan Baru</h2>
 <h3>Data Pribadi Sesuai KTP</h3>
 <label>Nama Lengkap</label><input id="nama">
 <label>No. KTP / NIK</label><input id="nik" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'').slice(0,16)">
@@ -146,7 +174,7 @@ body.masuk #burger{display:none!important}
 
 <div id="admin" style="display:none">
 <div id="adminUtama"><div class="card" style="text-align:center;padding:42px 16px">
-<div style="font-size:48px">👑</div><h2>Beranda Admin</h2>
+<div class="logo" style="margin:0 auto 14px;width:64px;height:64px;font-size:26px;border-radius:18px">NB</div><h2>Beranda Admin</h2>
 <div class="muted" id="infoBerandaAdmin">Pilih menu di sebelah kiri ya bes</div>
 <div id="infoNotifAdmin" style="margin-top:10px"></div>
 <div id="tombolBalikStaff"></div>
@@ -215,6 +243,11 @@ body.masuk #burger{display:none!important}
 <script>
 const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
 let data=[],tab='Semua',tabStaff='Semua',filterCash='Semua',authed=false,staffAuthed=false,dariStaff=false,idleTimer=null,rowBayar=null,asalBayar='admin',rowMutasi=null,asalMutasi='staff',errTimer=null;
+function terapkanTema(){let gelap=localStorage.getItem('nosakbid_tema')=='dark';
+document.body.classList.toggle('dark',gelap);
+temaBtn.textContent=gelap?'☀️ Light Mode':'🌙 Dark Mode'}
+function toggleTema(){let gelap=document.body.classList.contains('dark');
+localStorage.setItem('nosakbid_tema',gelap?'light':'dark');terapkanTema()}
 function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
 function getStaffKode(){return localStorage.getItem('nosakbid_staff_pass')||'11111'}
 function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
@@ -272,7 +305,7 @@ function isiDrawer(){
 let jMenunggu=data.filter(x=>x.status=='Menunggu').length;
 let jNunggak=data.filter(nunggak).length;
 let jTempo=data.filter(jatuhTempo).length;
-if(authed){drawerJudul.innerHTML='✦ Menu Admin'+(jMenunggu+jNunggak>0?' <span class="notif">*</span>':'');drawerIsi.innerHTML=`
+if(authed){drawerJudul.innerHTML='Menu Admin'+(jMenunggu+jNunggak>0?' <span class="notif">*</span>':'');drawerIsi.innerHTML=`
 <button onclick="selesaiPantau()">🏠 Beranda</button>
 <button onclick="menuAdmin('Semua')">📋 Semua Data</button>
 <button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses${tanda(jMenunggu)}</button>
@@ -285,7 +318,7 @@ if(authed){drawerJudul.innerHTML='✦ Menu Admin'+(jMenunggu+jNunggak>0?' <span 
 <button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
 ${dariStaff?'<button onclick="kembaliKeStaff()">⬅️ Kembali ke Staff</button>':''}
 <button onclick="logout()">🚪 Keluar Admin</button>`}
-else{drawerJudul.textContent='✦ Menu Staff';drawerIsi.innerHTML=`
+else{drawerJudul.textContent='Menu Staff';drawerIsi.innerHTML=`
 <button onclick="menuStaff('Semua')">📋 Data Nasabah</button>
 <button onclick="tutupDrawer();bukaForm()">➕ Ajukan Pinjaman</button>
 <button onclick="bukaPembayaranStaff()">💰 Pembayaran</button>
@@ -542,5 +575,6 @@ kembaliMenuStaff();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
 fetch(API,{method:'POST',body:JSON.stringify(body)})
 .then(()=>{showToast('✅ Pengajuan terkirim, balik ke Data Nasabah',4000);load()})
 .catch(()=>showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000))}
+terapkanTema();
 tanggal.value=new Date().toISOString().slice(0,10);hitung();load();username.focus();
 </script></body></html>
