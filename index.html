@@ -13,6 +13,7 @@
 .card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}.nunggak{background:#ffe4e6;color:#e11d48}
 .red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#777;font-size:14px}
+.notif{color:#e11d48;font-weight:900;font-size:17px}
 .warn{background:#fff7ed;border:2px solid #f97316;color:#9a3412;padding:14px;border-radius:14px;font-weight:700;margin:12px 0}
 .danger{background:#fff1f2;border-color:#e11d48;color:#9f1239}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
@@ -41,7 +42,7 @@ body.masuk #burger{display:none!important}
 </style></head><body>
 <div id="toast"></div>
 <div id="drawer"><h2 id="drawerJudul">Menu</h2><div id="drawerIsi"></div>
-<button id="tutupDrawerBtn" onclick="tutupDrawer()">Tutup</button></div>
+<button onclick="tutupDrawer()">Tutup</button></div>
 
 <div class="top"><button id="burger" onclick="bukaDrawer()">☰</button>
 <div class="judul"><h1>NosakBid</h1><div>Pinjaman Harian, Mingguan & Bulanan</div></div>
@@ -99,6 +100,8 @@ body.masuk #burger{display:none!important}
 <div id="adminUtama"><div class="card" style="text-align:center;padding:36px 16px">
 <div style="font-size:44px">🏠</div><h2>Beranda Admin</h2>
 <div class="muted" id="infoBerandaAdmin">Pilih menu di sebelah kiri ya bes</div>
+<div id="infoNotifAdmin" style="margin-top:10px"></div>
+<div id="tombolBalikStaff"></div>
 </div></div>
 
 <div id="adminListWrap" style="display:none">
@@ -112,6 +115,11 @@ body.masuk #burger{display:none!important}
 <h3>⚙️ Pengaturan</h3>
 <label>Bunga (%) untuk pengajuan baru</label><input id="bungaInput" type="number">
 <button class="btn blue small" onclick="simpanBunga()">Simpan Bunga</button>
+<hr><h3>⏰ Batas Waktu Admin Kekunci</h3>
+<label>Admin otomatis keluar kalau nggak dipakai selama (menit)</label>
+<input id="timeoutInput" type="number" min="0" placeholder="Contoh: 1, 5, 10">
+<div class="muted">Isi <b>0</b> kalau Admin nggak mau kekunci sama sekali</div>
+<button class="btn blue small" onclick="simpanTimeout()">Simpan Batas Waktu</button>
 <hr><h3>🔐 Ganti Password Staff</h3>
 <label>Password Staff Baru</label><input id="newStaffPass" type="password" inputmode="numeric">
 <button class="btn blue small" onclick="gantiKodeStaff()">Simpan Password Staff</button>
@@ -144,10 +152,11 @@ body.masuk #burger{display:none!important}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
-let data=[],tab='Semua',tabStaff='Semua',authed=false,staffAuthed=false,idleTimer=null,rowBayar=null,rowMutasi=null,asalMutasi='staff',errTimer=null;
+let data=[],tab='Semua',tabStaff='Semua',authed=false,staffAuthed=false,dariStaff=false,idleTimer=null,rowBayar=null,rowMutasi=null,asalMutasi='staff',errTimer=null;
 function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
 function getStaffKode(){return localStorage.getItem('nosakbid_staff_pass')||'11111'}
 function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
+function getTimeout(){let v=localStorage.getItem('nosakbid_admin_timeout');return v===null?1:Number(v)}
 const rp=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
 const tgl=s=>String(s||'').slice(0,10);
 const angka=s=>Number(String(s||'').replace(/\D/g,''))||0;
@@ -164,14 +173,22 @@ function alamatLengkap(){return jalan.value+', RT '+rt.value+'/RW '+rw.value+', 
 function pekerjaanFinal(){return pekerjaan.value=='Lainnya'?lainnya.value:pekerjaan.value}
 function tutupDrawer(){if(window.innerWidth<900)drawer.style.display='none'}
 function bukaDrawer(){drawer.style.display='block';isiDrawer()}
+function tanda(n){return n>0?' <span class="notif">*'+n+'</span>':''}
 function isiDrawer(){
-if(authed){drawerJudul.textContent='Menu Admin';drawerIsi.innerHTML=`
+let jMenunggu=data.filter(x=>x.status=='Menunggu').length;
+let jNunggak=data.filter(nunggak).length;
+let jTempo=data.filter(jatuhTempo).length;
+if(authed){drawerJudul.innerHTML='Menu Admin'+(jMenunggu+jNunggak>0?' <span class="notif">*</span>':'');drawerIsi.innerHTML=`
 <button onclick="selesaiPantau()">🏠 Beranda</button>
-<button onclick="menuAdmin('Semua')">📋 Semua Data</button><button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses</button>
-<button onclick="menuAdmin('Disetujui')">✅ Aktif / Disetujui</button><button onclick="menuAdmin('Ditolak')">❌ Ditolak</button>
-<button onclick="menuAdmin('Nunggak')">🔴 Nunggak</button><button onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo</button>
+<button onclick="menuAdmin('Semua')">📋 Semua Data</button>
+<button onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses${tanda(jMenunggu)}</button>
+<button onclick="menuAdmin('Disetujui')">✅ Aktif / Disetujui</button>
+<button onclick="menuAdmin('Ditolak')">❌ Ditolak</button>
+<button onclick="menuAdmin('Nunggak')">🔴 Nunggak${tanda(jNunggak)}</button>
+<button onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo${tanda(jTempo)}</button>
 <button onclick="bukaMutasiList('admin')">🧾 Mutasi Pembayaran</button>
 <button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
+${dariStaff?'<button onclick="kembaliKeStaff()">⬅️ Kembali ke Staff</button>':''}
 <button onclick="logout()">🚪 Keluar Admin</button>`}
 else{drawerJudul.textContent='Menu Staff';drawerIsi.innerHTML=`
 <button onclick="kembaliMenuStaff()">📋 Data Nasabah</button>
@@ -186,39 +203,50 @@ function salahSandi(){loginErr.textContent='Password / Sandi Salah';password.val
 clearTimeout(errTimer);errTimer=setTimeout(()=>loginErr.textContent='',2500)}
 function login(e){e.preventDefault();let u=username.value.trim().toLowerCase(),p=password.value;
 if(u=='admin'&&p==getKode().pass)masukAdmin();
-else if(u=='staff'&&p==getStaffKode())masukStaff();
+else if(u=='staff'&&p==getStaffKode()){dariStaff=false;masukStaff()}
 else salahSandi()}
 function masukStaff(){staffAuthed=true;authed=false;loginAwal.style.display='none';admin.style.display='none';staff.style.display='block';
 document.body.classList.add('masuk');burger.style.display='block';isiDrawer();kembaliMenuStaff();load()}
-function masukAdmin(){authed=true;staffAuthed=false;loginAwal.style.display='none';staff.style.display='none';admin.style.display='block';
+function masukAdmin(){authed=true;loginAwal.style.display='none';staff.style.display='none';admin.style.display='block';
 document.body.classList.add('masuk');burger.style.display='block';isiDrawer();selesaiPantau();load();resetIdle()}
-function loginAdminDariStaff(){tutupDrawer();staffAuthed=false;staff.style.display='none';mutasiListWrap.style.display='none';mutasiWrap.style.display='none';
+function loginAdminDariStaff(){tutupDrawer();dariStaff=true;staff.style.display='none';mutasiListWrap.style.display='none';mutasiWrap.style.display='none';
 document.body.classList.remove('masuk');drawer.style.display='none';burger.style.display='none';
 loginAwal.style.display='block';username.value='Admin';password.value='';password.focus()}
-function logoutStaff(){staffAuthed=false;tutupDrawer();staff.style.display='none';mutasiListWrap.style.display='none';mutasiWrap.style.display='none';
+function kembaliKeStaff(){authed=false;clearTimeout(idleTimer);tutupDrawer();admin.style.display='none';sembunyiSemua();
+masukStaff();showToast('⬅️ Balik ke akun Staff',2500)}
+function logoutStaff(){staffAuthed=false;dariStaff=false;tutupDrawer();staff.style.display='none';mutasiListWrap.style.display='none';mutasiWrap.style.display='none';
 document.body.classList.remove('masuk');drawer.style.display='none';burger.style.display='none';
 loginAwal.style.display='block';username.value='';password.value=''}
-function logout(){authed=false;clearTimeout(idleTimer);tutupDrawer();admin.style.display='none';mutasiListWrap.style.display='none';mutasiWrap.style.display='none';
+function logout(){if(dariStaff)return kembaliKeStaff();
+authed=false;clearTimeout(idleTimer);tutupDrawer();admin.style.display='none';mutasiListWrap.style.display='none';mutasiWrap.style.display='none';
 document.body.classList.remove('masuk');drawer.style.display='none';burger.style.display='none';
 loginAwal.style.display='block';username.value='';password.value=''}
-function resetIdle(){clearTimeout(idleTimer);if(authed)idleTimer=setTimeout(()=>{logout();alert('Admin kekunci otomatis, 1 menit nggak dipakai')},60000)}
+function resetIdle(){clearTimeout(idleTimer);if(!authed)return;let menit=getTimeout();if(menit<=0)return;
+idleTimer=setTimeout(()=>{alert('Admin kekunci otomatis, '+menit+' menit nggak dipakai');logout()},menit*60000)}
 ['click','touchstart','keydown'].forEach(e=>document.addEventListener(e,()=>{if(authed)resetIdle()}));
 function sembunyiSemua(){mutasiListWrap.style.display='none';mutasiWrap.style.display='none'}
 function menuAdmin(t){tutupDrawer();sembunyiSemua();bayarWrap.style.display='none';
-if(t=='Pengaturan'){adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='block';bungaInput.value=getBunga()}
+if(t=='Pengaturan'){adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='block';bungaInput.value=getBunga();timeoutInput.value=getTimeout()}
 else{adminUtama.style.display='none';pengaturan.style.display='none';adminListWrap.style.display='block';tab=t;
 judulAdmin.textContent={Semua:'📋 Semua Data',Menunggu:'⏳ Menunggu / Diproses',Disetujui:'✅ Aktif / Disetujui',Ditolak:'❌ Ditolak',Nunggak:'🔴 Nunggak',JatuhTempo:'📅 Jatuh Tempo'}[t];render()}
 window.scrollTo(0,0)}
 function selesaiPantau(){tutupDrawer();tab='Semua';sembunyiSemua();pengaturan.style.display='none';adminListWrap.style.display='none';bayarWrap.style.display='none';adminUtama.style.display='block';
-infoBerandaAdmin.textContent=window.innerWidth>=900?'Pilih menu di sebelah kiri ya bes':'Klik menu ☰ di pojok kiri atas ya bes';window.scrollTo(0,0)}
+infoBerandaAdmin.textContent=window.innerWidth>=900?'Pilih menu di sebelah kiri ya bes':'Klik menu ☰ di pojok kiri atas ya bes';
+let jMenunggu=data.filter(x=>x.status=='Menunggu').length,jNunggak=data.filter(nunggak).length;
+infoNotifAdmin.innerHTML=(jMenunggu?'<div class="red">⏳ Ada '+jMenunggu+' pengajuan Menunggu / Diproses *</div>':'')+(jNunggak?'<div class="red">🔴 Ada '+jNunggak+' nasabah Nunggak *</div>':'');
+tombolBalikStaff.innerHTML=dariStaff?'<button class="btn blue" style="padding:14px 22px;margin-top:14px" onclick="kembaliKeStaff()">⬅️ Kembali ke Staff</button>':'';
+isiDrawer();window.scrollTo(0,0)}
 function simpanBunga(){localStorage.setItem('nosakbid_bunga',bungaInput.value);hitung();alert('Bunga tersimpan: '+bungaInput.value+'%')}
+function simpanTimeout(){let v=Math.max(0,Number(timeoutInput.value)||0);localStorage.setItem('nosakbid_admin_timeout',v);resetIdle();
+alert(v==0?'Admin nggak akan kekunci otomatis':'Admin kekunci kalau '+v+' menit nggak dipakai')}
 function gantiKodeStaff(){if(!newStaffPass.value)return alert('Isi Password Staff Baru');localStorage.setItem('nosakbid_staff_pass',newStaffPass.value);newStaffPass.value='';alert('Password Staff baru tersimpan')}
 function gantiKode(){let k=getKode();if(oldPass.value!=k.pass)return alert('Langkah 1 salah: Passcode Lama salah');if(verCode.value!=k.ver)return alert('Langkah 2 salah: Kode Verifikasi salah');if(!newPass.value)return alert('Isi Passcode Baru');localStorage.setItem('nosakbid_auth',JSON.stringify({pass:newPass.value,ver:k.ver}));alert('Passcode baru tersimpan')}
 function kembaliMenuStaff(){tutupDrawer();sembunyiSemua();staff.style.display='block';berandaStaff.style.display='block';formStaff.style.display='none';previewStaff.style.display='none';window.scrollTo(0,0);load()}
 function bukaForm(){sembunyiSemua();staff.style.display='block';berandaStaff.style.display='none';previewStaff.style.display='none';formStaff.style.display='block';window.scrollTo(0,0)}
 function setTabStaff(t,el){tabStaff=t;document.querySelectorAll('#berandaStaff .tabs button').forEach(x=>x.className='');el.className='blue';renderStaff()}
-async function load(){try{data=await(await fetch(API)).json()}catch(e){data=[]}renderStaff();
+async function load(){try{data=await(await fetch(API)).json()}catch(e){data=[]}renderStaff();isiDrawer();
 if(authed&&adminListWrap.style.display!='none')render();
+if(authed&&adminUtama.style.display!='none')selesaiPantau();
 if(mutasiListWrap.style.display!='none')renderMutasiList()}
 function hariKeTempo(x){return Math.round((new Date(tgl(x.tempo))-new Date(new Date().toISOString().slice(0,10)))/86400000)}
 function nunggak(x){return x.status=='Disetujui'&&hariKeTempo(x)<0&&x.sisa>0}
