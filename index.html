@@ -27,11 +27,19 @@ h3{margin:18px 0 4px;color:#2563eb}.lock{max-width:460px;margin:24px auto;text-a
 #drawer button{display:block;width:100%;text-align:left;padding:13px;border:0;background:#f8fafc;border-radius:10px;margin:6px 0;font-weight:700;cursor:pointer}
 #burger{position:absolute;left:14px;top:14px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:18px;display:none;cursor:pointer}
 .top .judul{margin-left:52px}.small{font-size:13px;padding:8px 10px}
-table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}td:first-child{width:42%;color:#555;font-weight:700;background:#f8fafc}
+table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:10px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top;text-align:left}td:first-child{color:#555;font-weight:700}
+.detail td:first-child{width:42%;background:#f8fafc}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px 14px;box-shadow:0 -2px 15px rgba(0,0,0,.12);z-index:8}
 .sticky button{width:100%;padding:16px;font-size:17px}
 .bar{height:16px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:#16a34a}
 #toast{position:fixed;left:14px;right:14px;bottom:18px;background:#111827;color:#fff;padding:15px;border-radius:14px;text-align:center;font-weight:700;z-index:20;display:none}
+.kotak2{display:flex;gap:10px;flex-wrap:wrap}.kotak{flex:1;min-width:140px;background:#f8fafc;border-radius:14px;padding:14px;text-align:center}
+.kotak b{font-size:18px;display:block;margin-top:4px}
+.donatWrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.donat{width:190px;height:190px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.donatDalam{width:118px;height:118px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donatDalam b{font-size:26px}
+.titik{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
 @media(min-width:900px){
 body.masuk{padding-left:270px}
 body.masuk #drawer{display:block!important}
@@ -111,6 +119,18 @@ body.masuk #burger{display:none!important}
 <button class="btn unduh" onclick="unduhMenuAdmin()">⬇️ Unduh Excel Data Ini Saja</button></div>
 <div id="list"></div></div>
 
+<div id="cashflowWrap" style="display:none">
+<div class="card"><h2>💸 Cashflow</h2><div id="isiCashflow"></div>
+<div class="tabs" style="padding:12px 0 0">
+<button onclick="setFilterCash('Semua',this)" class="blue">Semua</button>
+<button onclick="setFilterCash('Hari',this)">Hari Ini</button>
+<button onclick="setFilterCash('Minggu',this)">Minggu Ini</button>
+<button onclick="setFilterCash('Bulan',this)">Bulan Ini</button></div>
+<h3>Riwayat Transaksi</h3><div id="listTransaksi"></div>
+<button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Beranda</button>
+<button class="btn unduh" onclick="unduhCashflow()">⬇️ Unduh Excel Cashflow Ini Saja</button>
+</div></div>
+
 <div id="pengaturan" class="card" style="display:none"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Beranda</button>
 <h3>⚙️ Pengaturan</h3>
 <label>Bunga (%) untuk pengajuan baru</label><input id="bungaInput" type="number">
@@ -152,11 +172,13 @@ body.masuk #burger{display:none!important}
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
-let data=[],tab='Semua',tabStaff='Semua',authed=false,staffAuthed=false,dariStaff=false,idleTimer=null,rowBayar=null,rowMutasi=null,asalMutasi='staff',errTimer=null;
+let data=[],tab='Semua',tabStaff='Semua',filterCash='Semua',authed=false,staffAuthed=false,dariStaff=false,idleTimer=null,rowBayar=null,rowMutasi=null,asalMutasi='staff',errTimer=null;
 function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
 function getStaffKode(){return localStorage.getItem('nosakbid_staff_pass')||'11111'}
 function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
 function getTimeout(){let v=localStorage.getItem('nosakbid_admin_timeout');return v===null?1:Number(v)}
+function getTransaksi(){try{return JSON.parse(localStorage.getItem('nosakbid_transaksi')||'[]')}catch(e){return[]}}
+function catatTransaksi(tipe,nominal,x){let t=getTransaksi();t.unshift({tanggal:new Date().toISOString().slice(0,10),tipe:tipe,nominal:Number(nominal)||0,nama:x?x.nama:'',nomor:x?(x.nomor||''):''});localStorage.setItem('nosakbid_transaksi',JSON.stringify(t))}
 const rp=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
 const tgl=s=>String(s||'').slice(0,10);
 const angka=s=>Number(String(s||'').replace(/\D/g,''))||0;
@@ -187,6 +209,7 @@ if(authed){drawerJudul.innerHTML='Menu Admin'+(jMenunggu+jNunggak>0?' <span clas
 <button onclick="menuAdmin('Nunggak')">🔴 Nunggak${tanda(jNunggak)}</button>
 <button onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo${tanda(jTempo)}</button>
 <button onclick="bukaMutasiList('admin')">🧾 Mutasi Pembayaran</button>
+<button onclick="bukaCashflow()">💸 Cashflow</button>
 <button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
 ${dariStaff?'<button onclick="kembaliKeStaff()">⬅️ Kembali ke Staff</button>':''}
 <button onclick="logout()">🚪 Keluar Admin</button>`}
@@ -194,6 +217,7 @@ else{drawerJudul.textContent='Menu Staff';drawerIsi.innerHTML=`
 <button onclick="kembaliMenuStaff()">📋 Data Nasabah</button>
 <button onclick="tutupDrawer();bukaForm()">➕ Ajukan Pinjaman</button>
 <button onclick="bukaMutasiList('staff')">🧾 Mutasi Pembayaran</button>
+<button onclick="menuTerkunci()">💸 Cashflow 🔒</button>
 <button onclick="menuTerkunci()">⏳ Menunggu / Diproses 🔒</button><button onclick="menuTerkunci()">✅ Aktif / Disetujui 🔒</button>
 <button onclick="menuTerkunci()">🔴 Nunggak 🔒</button><button onclick="menuTerkunci()">📅 Jatuh Tempo 🔒</button>
 <button onclick="menuTerkunci()">❌ Ditolak 🔒</button><button onclick="menuTerkunci()">⚙️ Pengaturan 🔒</button>
@@ -225,17 +249,57 @@ function resetIdle(){clearTimeout(idleTimer);if(!authed)return;let menit=getTime
 idleTimer=setTimeout(()=>{alert('Admin kekunci otomatis, '+menit+' menit nggak dipakai');logout()},menit*60000)}
 ['click','touchstart','keydown'].forEach(e=>document.addEventListener(e,()=>{if(authed)resetIdle()}));
 function sembunyiSemua(){mutasiListWrap.style.display='none';mutasiWrap.style.display='none'}
-function menuAdmin(t){tutupDrawer();sembunyiSemua();bayarWrap.style.display='none';
+function menuAdmin(t){tutupDrawer();sembunyiSemua();bayarWrap.style.display='none';cashflowWrap.style.display='none';
 if(t=='Pengaturan'){adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='block';bungaInput.value=getBunga();timeoutInput.value=getTimeout()}
 else{adminUtama.style.display='none';pengaturan.style.display='none';adminListWrap.style.display='block';tab=t;
 judulAdmin.textContent={Semua:'📋 Semua Data',Menunggu:'⏳ Menunggu / Diproses',Disetujui:'✅ Aktif / Disetujui',Ditolak:'❌ Ditolak',Nunggak:'🔴 Nunggak',JatuhTempo:'📅 Jatuh Tempo'}[t];render()}
 window.scrollTo(0,0)}
-function selesaiPantau(){tutupDrawer();tab='Semua';sembunyiSemua();pengaturan.style.display='none';adminListWrap.style.display='none';bayarWrap.style.display='none';adminUtama.style.display='block';
+function selesaiPantau(){tutupDrawer();tab='Semua';sembunyiSemua();pengaturan.style.display='none';adminListWrap.style.display='none';bayarWrap.style.display='none';cashflowWrap.style.display='none';adminUtama.style.display='block';
 infoBerandaAdmin.textContent=window.innerWidth>=900?'Pilih menu di sebelah kiri ya bes':'Klik menu ☰ di pojok kiri atas ya bes';
 let jMenunggu=data.filter(x=>x.status=='Menunggu').length,jNunggak=data.filter(nunggak).length;
 infoNotifAdmin.innerHTML=(jMenunggu?'<div class="red">⏳ Ada '+jMenunggu+' pengajuan Menunggu / Diproses *</div>':'')+(jNunggak?'<div class="red">🔴 Ada '+jNunggak+' nasabah Nunggak *</div>':'');
 tombolBalikStaff.innerHTML=dariStaff?'<button class="btn blue" style="padding:14px 22px;margin-top:14px" onclick="kembaliKeStaff()">⬅️ Kembali ke Staff</button>':'';
 isiDrawer();window.scrollTo(0,0)}
+function bukaCashflow(){tutupDrawer();sembunyiSemua();adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='none';bayarWrap.style.display='none';cashflowWrap.style.display='block';renderCashflow();window.scrollTo(0,0)}
+function setFilterCash(f,el){filterCash=f;document.querySelectorAll('#cashflowWrap .tabs button').forEach(x=>x.className='');el.className='blue';renderCashflow()}
+function transaksiTerfilter(){let hariIni=new Date().toISOString().slice(0,10);
+return getTransaksi().filter(t=>{if(filterCash=='Semua')return true;
+if(filterCash=='Hari')return t.tanggal==hariIni;
+if(filterCash=='Bulan')return t.tanggal.slice(0,7)==hariIni.slice(0,7);
+let selisih=(new Date(hariIni)-new Date(t.tanggal))/86400000;return selisih>=0&&selisih<7})}
+function renderCashflow(){let aktif=data.filter(x=>x.status=='Disetujui');
+let keluar=aktif.reduce((a,x)=>a+Number(x.pinjam||0),0);
+let totalTagihan=aktif.reduce((a,x)=>a+Number(x.total||0),0);
+let masuk=aktif.reduce((a,x)=>a+(Number(x.total||0)-Number(x.sisa||0)),0);
+let sisa=aktif.reduce((a,x)=>a+Number(x.sisa||0),0);
+let bunga=totalTagihan-keluar;
+let persen=totalTagihan?Math.round(masuk/totalTagihan*100):0;
+let perBulan={};getTransaksi().forEach(t=>{let b=t.tanggal.slice(0,7);if(!perBulan[b])perBulan[b]={keluar:0,masuk:0};
+if(t.tipe=='Keluar')perBulan[b].keluar+=Number(t.nominal);else perBulan[b].masuk+=Number(t.nominal)});
+let namaBulan=b=>new Date(b+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+let tabelBulan=Object.keys(perBulan).sort().reverse().map(b=>`<tr><td>${namaBulan(b)}</td><td class="red">${rp(perBulan[b].keluar)}</td><td class="green">${rp(perBulan[b].masuk)}</td><td><b>${rp(perBulan[b].masuk-perBulan[b].keluar)}</b></td></tr>`).join('');
+isiCashflow.innerHTML=`
+<div class="donatWrap">
+<div class="donat" style="background:conic-gradient(#16a34a 0% ${persen}%,#e11d48 ${persen}% 100%)">
+<div class="donatDalam"><b>${persen}%</b><small>uang udah balik</small></div></div>
+<div>
+<div><span class="titik" style="background:#16a34a"></span>Uang Masuk: <b class="green">${rp(masuk)}</b></div>
+<div style="margin-top:8px"><span class="titik" style="background:#e11d48"></span>Sisa Piutang: <b class="red">${rp(sisa)}</b></div>
+<div class="muted" style="margin-top:8px">Total tagihan ke nasabah: ${rp(totalTagihan)}</div>
+</div></div>
+<div class="kotak2" style="margin-top:16px">
+<div class="kotak">💸 Uang Keluar<b class="red">${rp(keluar)}</b><small>pinjaman cair</small></div>
+<div class="kotak">💰 Uang Masuk<b class="green">${rp(masuk)}</b><small>angsuran dibayar</small></div>
+<div class="kotak">🧾 Sisa Piutang<b>${rp(sisa)}</b><small>masih di nasabah</small></div>
+<div class="kotak">📈 Keuntungan Bunga<b class="green">${rp(bunga)}</b><small>dari pinjaman aktif</small></div>
+</div>
+<h3>Cashflow per Bulan</h3>
+${tabelBulan?`<table><tr><th>Bulan</th><th>Keluar</th><th>Masuk</th><th>Selisih</th></tr>${tabelBulan}</table>`:'<div class="muted">Belum ada transaksi kesimpen. Nanti tiap Setujui pinjaman sama Bayar Angsuran otomatis masuk sini ya bes</div>'}`;
+let tr=transaksiTerfilter();
+listTransaksi.innerHTML=tr.length?'<table><tr><th>Tanggal</th><th>Keterangan</th><th>Nominal</th></tr>'+tr.map(t=>`<tr><td>${t.tanggal}</td><td>${t.tipe=='Masuk'?'💰 Masuk':'💸 Keluar'} • ${t.nama||'-'}<br><small>${t.nomor||''}</small></td><td class="${t.tipe=='Masuk'?'green':'red'}">${t.tipe=='Masuk'?'+':'-'}${rp(t.nominal)}</td></tr>`).join('')+'</table>'
+:'<div class="muted">Belum ada transaksi di filter ini</div>'}
+function unduhCashflow(){let tr=transaksiTerfilter();if(!tr.length)return alert('Belum ada transaksi buat diunduh bes');
+unduhBaris(['Tanggal','Tipe','Nomor','Nama Nasabah','Nominal'],tr.map(t=>[t.tanggal,t.tipe,t.nomor,t.nama,t.nominal]),'Cashflow-'+filterCash)}
 function simpanBunga(){localStorage.setItem('nosakbid_bunga',bungaInput.value);hitung();alert('Bunga tersimpan: '+bungaInput.value+'%')}
 function simpanTimeout(){let v=Math.max(0,Number(timeoutInput.value)||0);localStorage.setItem('nosakbid_admin_timeout',v);resetIdle();
 alert(v==0?'Admin nggak akan kekunci otomatis':'Admin kekunci kalau '+v+' menit nggak dipakai')}
@@ -247,6 +311,7 @@ function setTabStaff(t,el){tabStaff=t;document.querySelectorAll('#berandaStaff .
 async function load(){try{data=await(await fetch(API)).json()}catch(e){data=[]}renderStaff();isiDrawer();
 if(authed&&adminListWrap.style.display!='none')render();
 if(authed&&adminUtama.style.display!='none')selesaiPantau();
+if(authed&&cashflowWrap.style.display!='none')renderCashflow();
 if(mutasiListWrap.style.display!='none')renderMutasiList()}
 function hariKeTempo(x){return Math.round((new Date(tgl(x.tempo))-new Date(new Date().toISOString().slice(0,10)))/86400000)}
 function nunggak(x){return x.status=='Disetujui'&&hariKeTempo(x)<0&&x.sisa>0}
@@ -277,12 +342,15 @@ function renderStaff(){s1.textContent=data.filter(x=>x.status=='Menunggu').lengt
 let f=dataStaff();listStaff.innerHTML=f.length?f.map(x=>kartu(x,false)).join(''):'<div class="card">Belum ada pengajuan</div>'}
 function render(){renderStaff();let f=dataAdmin();
 list.innerHTML='<div class="card"><b>'+f.length+' data</b></div>'+(f.length?f.map(x=>kartu(x,true)).join(''):'<div class="card">Belum ada data</div>')}
-async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});await load();selesaiPantau();showToast('✅ Berhasil, balik ke Beranda Admin',3500)}
+async function act(a,row){let x=data.find(d=>d.row==row);
+await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});
+if(a=='approve'&&x)catatTransaksi('Keluar',x.pinjam,x);
+await load();selesaiPantau();showToast('✅ Berhasil, balik ke Beranda Admin',3500)}
 async function tolak(row){let alasan=prompt('Alasan ditolak apa bes? Staff nanti bisa liat ini');if(!alasan)return;await fetch(API,{method:'POST',body:JSON.stringify({action:'tolak',row,alasan})});await load();selesaiPantau()}
 function bukaBayar(row){let x=data.find(d=>d.row==row);if(!x)return;rowBayar=row;
 let totalKali=totalPeriode(x),sudah=sudahKali(x),ke=sudah+1;
 let bayar=Math.min(Number(x.angsuran),Number(x.sisa)),sisaSesudah=Number(x.sisa)-bayar;
-isiBayar.innerHTML=`${peringatan(x)}<table>
+isiBayar.innerHTML=`${peringatan(x)}<table class="detail">
 <tr><td>Nomor Pengajuan</td><td><b>${x.nomor||'-'}</b></td></tr>
 <tr><td>Nama Nasabah</td><td><b>${x.nama}</b></td></tr>
 <tr><td>Pembayaran Ke</td><td><b style="font-size:20px">${ke} dari ${totalKali} kali</b></td></tr>
@@ -292,10 +360,14 @@ isiBayar.innerHTML=`${peringatan(x)}<table>
 <tr><td>Kurang Sesudah Bayar</td><td><b class="${sisaSesudah>0?'red':'green'}">${rp(sisaSesudah)}${sisaSesudah<=0?' • LUNAS 🎉':''}</b></td></tr>
 <tr><td>Cara Bayar</td><td>${x.frekuensi||x.jenis||'-'}</td></tr>
 <tr><td>Jatuh Tempo</td><td>${tgl(x.tempo)}</td></tr></table>`;
-adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='none';bayarWrap.style.display='block';window.scrollTo(0,0)}
+adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='none';cashflowWrap.style.display='none';bayarWrap.style.display='block';window.scrollTo(0,0)}
 function tutupBayar(){bayarWrap.style.display='none';adminListWrap.style.display='block';render()}
-async function konfirmasiBayar(){if(!rowBayar)return;showToast('⏳ Menyimpan pembayaran...');
-await fetch(API,{method:'POST',body:JSON.stringify({action:'bayar',row:rowBayar})});rowBayar=null;await load();selesaiPantau();showToast('✅ Pembayaran tersimpan, balik ke Beranda Admin',4000)}
+async function konfirmasiBayar(){if(!rowBayar)return;let x=data.find(d=>d.row==rowBayar);
+let nominal=x?Math.min(Number(x.angsuran),Number(x.sisa)):0;
+showToast('⏳ Menyimpan pembayaran...');
+await fetch(API,{method:'POST',body:JSON.stringify({action:'bayar',row:rowBayar})});
+if(x)catatTransaksi('Masuk',nominal,x);
+rowBayar=null;await load();selesaiPantau();showToast('✅ Pembayaran tersimpan, balik ke Beranda Admin',4000)}
 function bukaMutasiList(asal){tutupDrawer();asalMutasi=asal;staff.style.display='none';admin.style.display='none';mutasiWrap.style.display='none';mutasiListWrap.style.display='block';load();window.scrollTo(0,0)}
 function dataMutasi(){return data.filter(x=>cocok(x,cariMutasi.value))}
 function renderMutasiList(){let f=dataMutasi();
@@ -317,7 +389,7 @@ let persen=x.total?Math.round(sudahRp/Number(x.total)*100):0;
 let rincian='';for(let i=1;i<=sudah;i++){let nominal=i==sudah&&sudahRp-(i-1)*Number(x.angsuran)!=Number(x.angsuran)?sudahRp-(i-1)*Number(x.angsuran):Number(x.angsuran);
 rincian+=`<tr><td>Pembayaran ke-${i}</td><td>${rp(nominal)} ✅</td></tr>`}
 if(!sudah)rincian='<tr><td colspan="2">Belum ada pembayaran</td></tr>';
-isiMutasi.innerHTML=`${peringatan(x)}<table>
+isiMutasi.innerHTML=`${peringatan(x)}<table class="detail">
 <tr><td>Nomor Pengajuan</td><td><b>${x.nomor||'-'}</b></td></tr>
 <tr><td>Nama Nasabah</td><td><b>${x.nama}</b></td></tr>
 <tr><td>Status</td><td>${x.status}</td></tr>
@@ -358,7 +430,7 @@ w.document.write(`<html><head><title>Surat Perjanjian ${x.nomor}</title><style>b
 <script>window.print()<\/script></body></html>`);w.document.close()}
 function preview(){if(!nama.value||nik.value.length!=16||!angka(pinjam.value))return alert('Nama, NIK 16 angka, dan Jumlah Pinjaman wajib bener bes');
 let total=hitung(),per=periode();
-isiPreview.innerHTML=`<table>
+isiPreview.innerHTML=`<table class="detail">
 <tr><td>Nama Lengkap</td><td><b>${nama.value}</b></td></tr><tr><td>No. KTP / NIK</td><td>${nik.value}</td></tr>
 <tr><td>Alamat KTP</td><td>${alamatLengkap()}</td></tr><tr><td>Alamat Domisili</td><td>${domisili.value||'-'}</td></tr>
 <tr><td>Pekerjaan</td><td>${pekerjaanFinal()}</td></tr><tr><td>Tempat Kerja / Usaha</td><td>${tempat.value||'-'}</td></tr>
