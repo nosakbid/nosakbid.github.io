@@ -7,11 +7,15 @@
 .mode,.tabs{display:flex;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.mode button,.tabs button{flex:1;padding:12px 6px;border:0;border-radius:12px;background:#fff;font-weight:700;min-width:70px}
 .active{outline:3px solid #2563eb}.blue{background:#2563eb!important;color:#fff}
 .card{background:#fff;margin:14px;padding:16px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.menuBesar{display:block;width:100%;text-align:left;padding:22px;border:0;border-radius:18px;margin:12px 0;font-size:20px;font-weight:800;background:#eff6ff;color:#1d4ed8}
+.menuBesar small{display:block;font-size:14px;font-weight:400;color:#555;margin-top:5px}
 .badge{float:right;background:#e8f3ff;padding:6px 10px;border-radius:8px;font-size:13px}.nunggak{background:#ffe4e6;color:#e11d48}
 .red{color:#e11d48;font-weight:800}.green{color:#15803d;font-weight:800}.muted{color:#777;font-size:14px}
+.warn{background:#fff7ed;border:2px solid #f97316;color:#9a3412;padding:14px;border-radius:14px;font-weight:700;margin:12px 0}
+.danger{background:#fff1f2;border-color:#e11d48;color:#9f1239}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0}
-.ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.grey{background:#e2e8f0}
+label{font-size:13px;font-weight:700;color:#555}.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:700;margin:4px 4px 0 0;cursor:pointer}
+.ok{background:#16a34a;color:#fff}.no{background:#e11d48;color:#fff}.grey{background:#e2e8f0}.unduh{background:#7c3aed;color:#fff}
 h3{margin:18px 0 4px;color:#2563eb}.lock{text-align:center;padding:30px 16px}.lock input{font-size:22px;text-align:center;letter-spacing:6px}
 .row{display:flex;gap:8px}.row>*{flex:1}
 #drawer{position:fixed;left:0;top:0;bottom:0;width:250px;background:#fff;z-index:9;padding:18px;box-shadow:2px 0 20px rgba(0,0,0,.2);display:none}
@@ -32,6 +36,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <button onclick="menuAdmin('Nunggak')">🔴 Nunggak</button>
 <button onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo</button>
 <button onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
+<button onclick="selesaiPantau()">🏠 Selesai Pantau</button>
 <button onclick="drawer.style.display='none'">Tutup</button></div>
 
 <div class="top"><button id="burger" onclick="drawer.style.display='block'">☰</button>
@@ -40,9 +45,16 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <div class="mode"><button id="mStaff" class="active" onclick="showStaff()">Mode Staff</button><button id="mAdmin" onclick="showAdmin()">Masuk Admin 🔒</button></div>
 
 <div id="staff">
-<div id="berandaStaff">
-<div class="card"><input id="cariStaff" placeholder="🔍 Cari nomor pengajuan / nama, misal NB-0001" oninput="renderStaff()">
-<button class="btn ok" style="width:100%;padding:15px" onclick="bukaForm()">+ Pengajuan Baru</button></div>
+<div id="menuAwalStaff"><div class="card"><h2>Mau ngapain bes?</h2>
+<button class="menuBesar" onclick="bukaDataStaff()">📋 Data Nasabah<small>Lihat pengajuan, status, dan print surat perjanjian</small></button>
+<button class="menuBesar" onclick="bukaForm()">➕ Ajukan Pinjaman<small>Input pengajuan nasabah baru</small></button>
+<button class="btn unduh" onclick="unduhCSV(data,'Semua-Data-Nasabah')">⬇️ Unduh Excel Semua Data</button>
+</div></div>
+
+<div id="berandaStaff" style="display:none">
+<div class="card"><button class="btn grey" onclick="kembaliMenuStaff()">⬅️ Kembali ke Menu Awal</button>
+<input id="cariStaff" placeholder="🔍 Cari nomor pengajuan / nama, misal NB-0001" oninput="renderStaff()">
+<button class="btn unduh" onclick="unduhMenuStaff()">⬇️ Unduh Excel Menu Ini</button></div>
 <div class="tabs"><button onclick="setTabStaff('Semua',this)" class="blue">Semua</button><button onclick="setTabStaff('Menunggu',this)">Diproses</button><button onclick="setTabStaff('Disetujui',this)">Disetujui</button><button onclick="setTabStaff('Ditolak',this)">Ditolak</button></div>
 <div id="listStaff"></div></div>
 
@@ -52,9 +64,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <label>No. KTP / NIK</label><input id="nik" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/\D/g,'').slice(0,16)">
 <label>Alamat KTP (Jalan / Dusun)</label><input id="jalan">
 <div class="row"><div><label>RT</label><input id="rt" inputmode="numeric"></div><div><label>RW</label><input id="rw" inputmode="numeric"></div></div>
-<label>Kelurahan / Desa</label><input id="kel">
-<label>Kecamatan</label><input id="kec">
-<label>Kota / Kabupaten</label><input id="kota">
+<label>Kelurahan / Desa</label><input id="kel"><label>Kecamatan</label><input id="kec"><label>Kota / Kabupaten</label><input id="kota">
 <label>Alamat Domisili (tinggal sekarang)</label><textarea id="domisili" placeholder="Kalau sama dengan KTP, tulis: Sama dengan KTP"></textarea>
 <h3>Data Pekerjaan</h3>
 <label>Pekerjaan</label><select id="pekerjaan" onchange="lainnya.style.display=this.value=='Lainnya'?'block':'none'">
@@ -69,11 +79,12 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <label>Tenor (Bulan)</label><input id="bulan" type="number" value="1" min="1" oninput="hitung()">
 <div id="info" class="muted"></div>
 <button class="btn blue" style="width:100%;padding:15px" onclick="preview()">Lihat Data</button>
-<button class="btn grey" style="width:100%;padding:13px" onclick="tutupForm()">Kembali ke Beranda</button>
+<button class="btn grey" style="width:100%;padding:13px" onclick="kembaliMenuStaff()">⬅️ Kembali ke Menu Awal</button>
 </div></div>
 
 <div id="previewStaff" style="display:none"><div class="card"><h2>Cek Data Pengajuan</h2><div id="isiPreview"></div>
 <div class="muted">Tanda tangan nanti di Surat Perjanjian setelah di-print ya</div>
+<button class="btn grey" onclick="previewStaff.style.display='none';formStaff.style.display='block'">⬅️ Balik Edit Data</button>
 </div><div class="sticky"><button class="btn ok" onclick="kirim()">Kirim Pengajuan</button></div></div>
 </div>
 
@@ -81,9 +92,28 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <div id="login" class="card lock"><h2>🔒 Login Admin</h2><div class="muted">Masukkan Passcode</div>
 <input id="kode" inputmode="numeric" placeholder="•••••" maxlength="10">
 <button class="btn blue" style="width:100%;padding:14px" onclick="cekKode()">Masuk</button><div id="loginErr" class="red"></div></div>
+
 <div id="adminIsi" style="display:none">
-<div class="card"><input id="cariAdmin" placeholder="🔍 Cari nomor pengajuan / nama / NIK" oninput="render()"></div>
-<div id="pengaturan" class="card" style="display:none"><h3>⚙️ Pengaturan</h3>
+<div id="adminUtama">
+<div class="card"><h2 style="margin:4px 0">Menu Utama Admin</h2>
+<button class="menuBesar" onclick="menuAdmin('Semua')">📋 Semua Data</button>
+<button class="menuBesar" onclick="menuAdmin('Menunggu')">⏳ Menunggu / Diproses</button>
+<button class="menuBesar" onclick="menuAdmin('Disetujui')">✅ Aktif / Disetujui</button>
+<button class="menuBesar" onclick="menuAdmin('Nunggak')">🔴 Nunggak</button>
+<button class="menuBesar" onclick="menuAdmin('JatuhTempo')">📅 Jatuh Tempo</button>
+<button class="menuBesar" onclick="menuAdmin('Ditolak')">❌ Ditolak</button>
+<button class="menuBesar" onclick="menuAdmin('Pengaturan')">⚙️ Pengaturan</button>
+<button class="btn unduh" onclick="unduhCSV(data,'Semua-Data-Admin')">⬇️ Unduh Excel Semua Data</button>
+</div></div>
+
+<div id="adminListWrap" style="display:none">
+<div class="card"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Menu Utama</button>
+<input id="cariAdmin" placeholder="🔍 Cari nomor pengajuan / nama / NIK" oninput="render()">
+<button class="btn unduh" onclick="unduhMenuAdmin()">⬇️ Unduh Excel Menu Ini</button></div>
+<div id="list"></div></div>
+
+<div id="pengaturan" class="card" style="display:none"><button class="btn grey" onclick="selesaiPantau()">🏠 Selesai Pantau, Kembali ke Menu Utama</button>
+<h3>⚙️ Pengaturan</h3>
 <label>Bunga (%) untuk pengajuan baru</label><input id="bungaInput" type="number">
 <button class="btn blue small" onclick="simpanBunga()">Simpan Bunga</button>
 <hr><button class="btn grey small" onclick="formPass.style.display=formPass.style.display=='none'?'block':'none'">🔐 Ganti Passcode</button>
@@ -92,12 +122,19 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td{padding:10px 8px;bord
 <label>Langkah 2: Kode Verifikasi</label><input id="verCode" inputmode="numeric" placeholder="Default: 54321">
 <label>Passcode Baru</label><input id="newPass" inputmode="numeric">
 <button class="btn blue small" onclick="gantiKode()">Simpan Passcode Baru</button></div>
-<br><button class="btn grey small" onclick="logout()">Keluar Admin</button></div>
-<div id="list"></div></div></div>
+<br><button class="btn unduh small" onclick="unduhCSV(data,'Semua-Data-Admin')">⬇️ Unduh Excel Semua Data</button>
+<button class="btn grey small" onclick="logout()">Keluar Admin</button></div>
+
+<div id="bayarWrap" style="display:none"><div class="card"><h2>💰 Bayar Angsuran</h2><div id="isiBayar"></div>
+<button class="btn ok" style="width:100%;padding:16px;font-size:17px" onclick="konfirmasiBayar()">✅ Konfirmasi Bayar</button>
+<button class="btn grey" style="width:100%;padding:13px" onclick="tutupBayar()">⬅️ Batal, Kembali</button>
+</div></div>
+
+</div></div>
 
 <script>
 const API='https://script.google.com/macros/s/AKfycbzqo7OPktBIzKrtag2kc8ngeeoqE7erhB5oz4U9OXoeenoMUhHrZVku_FeCksxie3I/exec';
-let data=[],tab='Semua',tabStaff='Semua',authed=false,idleTimer=null;
+let data=[],tab='Semua',tabStaff='Semua',authed=false,idleTimer=null,rowBayar=null;
 function getKode(){return JSON.parse(localStorage.getItem('nosakbid_auth')||'{"pass":"12345","ver":"54321"}')}
 function getBunga(){return Number(localStorage.getItem('nosakbid_bunga')||10)}
 const rp=n=>'Rp '+Math.round(Number(n||0)).toLocaleString('id-ID');
@@ -107,106 +144,110 @@ function formatRibu(el){let v=angka(el.value);el.value=v?v.toLocaleString('id-ID
 function showToast(t,ms){toast.textContent=t;toast.style.display='block';if(ms)setTimeout(()=>toast.style.display='none',ms)}
 function tempo(t,b){let d=new Date(t+'T00:00:00');let hari=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+Number(b));let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(hari,last));return d.toISOString().slice(0,10)}
 function periode(){let b=+bulan.value||1;return frekuensi.value=='Harian'?b*30:frekuensi.value=='Mingguan'?b*4:b}
+function totalPeriode(x){let b=+x.bulan||1,f=x.frekuensi||x.jenis;return f=='Harian'?b*30:f=='Mingguan'?b*4:b}
 function hitung(){let p=angka(pinjam.value),bunga=getBunga(),t=p*(1+bunga/100),per=periode();
 info.innerHTML='Bunga: <b>'+bunga+'%</b><br>Total bayar: <b>'+rp(t)+'</b><br>Angsuran: <b>'+rp(t/per)+' / '+frekuensi.value.toLowerCase().replace('an','')+'</b> x '+per+' kali<br>Jatuh tempo: <b>'+tempo(tanggal.value,bulan.value||1)+'</b>';return t}
 function alamatLengkap(){return jalan.value+', RT '+rt.value+'/RW '+rw.value+', Kel. '+kel.value+', Kec. '+kec.value+', '+kota.value}
 function pekerjaanFinal(){return pekerjaan.value=='Lainnya'?lainnya.value:pekerjaan.value}
-function showStaff(){if(authed)logout();staff.style.display='block';admin.style.display='none';burger.style.display='none';mStaff.className='active';mAdmin.className='';load()}
-function showAdmin(){staff.style.display='none';admin.style.display='block';mStaff.className='';mAdmin.className='active';if(authed){login.style.display='none';adminIsi.style.display='block';burger.style.display='block';load();resetIdle()}}
-function cekKode(){if(kode.value==getKode().pass){authed=true;login.style.display='none';adminIsi.style.display='block';burger.style.display='block';load();resetIdle()}else loginErr.textContent='Passcode salah bes'}
+function showStaff(){if(authed)logout();staff.style.display='block';admin.style.display='none';burger.style.display='none';mStaff.className='active';mAdmin.className='';kembaliMenuStaff();load()}
+function showAdmin(){staff.style.display='none';admin.style.display='block';mStaff.className='';mAdmin.className='active';if(authed){login.style.display='none';adminIsi.style.display='block';burger.style.display='block';selesaiPantau();load();resetIdle()}}
+function cekKode(){if(kode.value==getKode().pass){authed=true;login.style.display='none';adminIsi.style.display='block';burger.style.display='block';selesaiPantau();load();resetIdle()}else loginErr.textContent='Passcode salah bes'}
 function logout(){authed=false;clearTimeout(idleTimer);login.style.display='block';adminIsi.style.display='none';burger.style.display='none';drawer.style.display='none';kode.value=''}
 function resetIdle(){clearTimeout(idleTimer);if(authed)idleTimer=setTimeout(()=>{logout();showStaff();alert('Admin kekunci otomatis, 1 menit nggak dipakai')},60000)}
 ['click','touchstart','keydown'].forEach(e=>document.addEventListener(e,()=>{if(authed)resetIdle()}));
-function menuAdmin(t){drawer.style.display='none';pengaturan.style.display=t=='Pengaturan'?'block':'none';if(t!='Pengaturan'){tab=t;render()}else bungaInput.value=getBunga()}
+function menuAdmin(t){drawer.style.display='none';bayarWrap.style.display='none';
+if(t=='Pengaturan'){adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='block';bungaInput.value=getBunga()}
+else{adminUtama.style.display='none';pengaturan.style.display='none';adminListWrap.style.display='block';tab=t;render()}
+window.scrollTo(0,0)}
+function selesaiPantau(){drawer.style.display='none';tab='Semua';pengaturan.style.display='none';adminListWrap.style.display='none';bayarWrap.style.display='none';adminUtama.style.display='block';window.scrollTo(0,0)}
 function simpanBunga(){localStorage.setItem('nosakbid_bunga',bungaInput.value);hitung();alert('Bunga tersimpan: '+bungaInput.value+'%')}
 function gantiKode(){let k=getKode();if(oldPass.value!=k.pass)return alert('Langkah 1 salah: Passcode Lama salah');if(verCode.value!=k.ver)return alert('Langkah 2 salah: Kode Verifikasi salah');if(!newPass.value)return alert('Isi Passcode Baru');localStorage.setItem('nosakbid_auth',JSON.stringify({pass:newPass.value,ver:k.ver}));alert('Passcode baru tersimpan')}
-function bukaForm(){berandaStaff.style.display='none';formStaff.style.display='block'}
-function tutupForm(){formStaff.style.display='none';previewStaff.style.display='none';berandaStaff.style.display='block';load()}
+function kembaliMenuStaff(){menuAwalStaff.style.display='block';berandaStaff.style.display='none';formStaff.style.display='none';previewStaff.style.display='none';window.scrollTo(0,0)}
+function bukaDataStaff(){menuAwalStaff.style.display='none';formStaff.style.display='none';previewStaff.style.display='none';berandaStaff.style.display='block';load()}
+function bukaForm(){menuAwalStaff.style.display='none';berandaStaff.style.display='none';previewStaff.style.display='none';formStaff.style.display='block';window.scrollTo(0,0)}
 function setTabStaff(t,el){tabStaff=t;document.querySelectorAll('#berandaStaff .tabs button').forEach(x=>x.className='');el.className='blue';renderStaff()}
-async function load(){try{data=await(await fetch(API)).json()}catch(e){data=[]}renderStaff();if(authed)render()}
-function nunggak(x){return x.status=='Disetujui'&&tgl(x.tempo)<new Date().toISOString().slice(0,10)&&x.sisa>0}
-function jatuhTempo(x){let d=(new Date(tgl(x.tempo))-new Date(new Date().toISOString().slice(0,10)))/86400000;return x.status=='Disetujui'&&x.sisa>0&&d<=7}
+async function load(){try{data=await(await fetch(API)).json()}catch(e){data=[]}renderStaff();if(authed&&adminListWrap.style.display!='none')render()}
+function hariKeTempo(x){return Math.round((new Date(tgl(x.tempo))-new Date(new Date().toISOString().slice(0,10)))/86400000)}
+function nunggak(x){return x.status=='Disetujui'&&hariKeTempo(x)<0&&x.sisa>0}
+function jatuhTempo(x){return x.status=='Disetujui'&&x.sisa>0&&hariKeTempo(x)<=7}
+function peringatan(x){if(x.status!='Disetujui'||x.sisa<=0)return'';let h=hariKeTempo(x);
+if(h<0)return `<div class="warn danger">🔴 PERINGATAN: Sudah lewat jatuh tempo ${Math.abs(h)} hari! Tempo ${tgl(x.tempo)}</div>`;
+if(h==0)return `<div class="warn danger">🔴 PERINGATAN: Jatuh tempo HARI INI, ${tgl(x.tempo)}!</div>`;
+if(h<=7)return `<div class="warn">⚠️ PERINGATAN: Mendekati jatuh tempo, sisa ${h} hari lagi. Tempo ${tgl(x.tempo)}</div>`;return''}
 function cocok(x,q){return !q||JSON.stringify(x).toLowerCase().includes(q.toLowerCase())}
 function kartu(x,adminMode){return `<div class="card"><span class="badge ${nunggak(x)?'nunggak':''}">${nunggak(x)?'Nunggak':x.status=='Menunggu'?'Diproses':x.status}</span>
 <b>${x.nomor||'-'}</b> • <b style="font-size:18px">${x.nama}</b>
 <div class="muted">${x.frekuensi||x.jenis||''} • ${tgl(x.tanggal)} • Tempo ${tgl(x.tempo)}</div>
-<div>NIK: ${x.nik||'-'}</div>
-<div>Alamat KTP: ${x.alamatKtp||'-'}</div><div>Domisili: ${x.domisili||'-'}</div>
+${peringatan(x)}
+<div>NIK: ${x.nik||'-'}</div><div>Alamat KTP: ${x.alamatKtp||'-'}</div><div>Domisili: ${x.domisili||'-'}</div>
 <div>Pekerjaan: ${x.pekerjaan||'-'} di ${x.tempat||'-'}</div><div>Penghasilan: ${rp(x.penghasilan)}/bulan</div>
 <div>Pinjam: <b>${rp(x.pinjam)}</b> • Bunga ${x.bunga||0}% • Total: <b>${rp(x.total)}</b></div>
 <div>Angsuran: ${rp(x.angsuran)} • Sisa: <span class="${x.sisa>0?'red':'green'}">${rp(x.sisa)}</span></div>
 ${x.status=='Ditolak'?`<div class="red">Alasan ditolak: ${x.alasan||'-'}</div><div class="muted">Data ini tidak bisa diubah, bikin pengajuan baru ya</div>`:''}
 <button class="btn grey" onclick="printSurat(${x.row})">🖨️ Print Surat Perjanjian</button>
 ${adminMode&&x.status=='Menunggu'?`<button class="btn ok" onclick="act('approve',${x.row})">Setujui</button><button class="btn no" onclick="tolak(${x.row})">Tolak</button>`:''}
-${adminMode&&x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="act('bayar',${x.row})">Bayar Angsuran</button>`:''}
+${adminMode&&x.status=='Disetujui'&&x.sisa>0?`<button class="btn ok" onclick="bukaBayar(${x.row})">💰 Bayar Angsuran</button>`:''}
 </div>`}
+function dataStaff(){return data.filter(x=>(tabStaff=='Semua'||x.status==tabStaff)&&cocok(x,cariStaff.value))}
+function dataAdmin(){return data.filter(x=>{let ok=tab=='Semua'||(tab=='Nunggak'?nunggak(x):tab=='JatuhTempo'?jatuhTempo(x):x.status==tab);return ok&&cocok(x,cariAdmin.value)})}
 function renderStaff(){s1.textContent=data.filter(x=>x.status=='Menunggu').length;s2.textContent=data.filter(x=>x.status=='Disetujui').length;s3.textContent=data.filter(nunggak).length;
-let f=data.filter(x=>(tabStaff=='Semua'||x.status==tabStaff)&&cocok(x,cariStaff.value));
-listStaff.innerHTML=f.length?f.map(x=>kartu(x,false)).join(''):'<div class="card">Belum ada pengajuan</div>'}
-function render(){renderStaff();let f=data.filter(x=>{
-let ok=tab=='Semua'||(tab=='Nunggak'?nunggak(x):tab=='JatuhTempo'?jatuhTempo(x):x.status==tab);
-return ok&&cocok(x,cariAdmin.value)});
-list.innerHTML='<div class="card"><b>Menu: '+tab+'</b></div>'+(f.length?f.map(x=>kartu(x,true)).join(''):'<div class="card">Belum ada data</div>')}
-async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});load()}
-async function tolak(row){let alasan=prompt('Alasan ditolak apa bes? Staff nanti bisa liat ini');if(!alasan)return;await fetch(API,{method:'POST',body:JSON.stringify({action:'tolak',row,alasan})});load()}
-function printSurat(row){let x=data.find(d=>d.row==row);if(!x)return;
-let w=window.open('','_blank');
+let f=dataStaff();listStaff.innerHTML=f.length?f.map(x=>kartu(x,false)).join(''):'<div class="card">Belum ada pengajuan</div>'}
+function render(){renderStaff();let f=dataAdmin();
+list.innerHTML='<div class="card"><b>Menu: '+tab+'</b> • '+f.length+' data</div>'+(f.length?f.map(x=>kartu(x,true)).join(''):'<div class="card">Belum ada data</div>')}
+async function act(a,row){await fetch(API,{method:'POST',body:JSON.stringify({action:a,row})});await load();selesaiPantau();showToast('✅ Berhasil, balik ke Menu Utama Admin',3500)}
+async function tolak(row){let alasan=prompt('Alasan ditolak apa bes? Staff nanti bisa liat ini');if(!alasan)return;await fetch(API,{method:'POST',body:JSON.stringify({action:'tolak',row,alasan})});await load();selesaiPantau()}
+function bukaBayar(row){let x=data.find(d=>d.row==row);if(!x)return;rowBayar=row;
+let totalKali=totalPeriode(x),sudah=Math.round((Number(x.total)-Number(x.sisa))/Number(x.angsuran||1)),ke=sudah+1;
+let bayar=Math.min(Number(x.angsuran),Number(x.sisa)),sisaSesudah=Number(x.sisa)-bayar;
+isiBayar.innerHTML=`${peringatan(x)}<table>
+<tr><td>Nomor Pengajuan</td><td><b>${x.nomor||'-'}</b></td></tr>
+<tr><td>Nama Nasabah</td><td><b>${x.nama}</b></td></tr>
+<tr><td>Pembayaran Ke</td><td><b style="font-size:20px">${ke} dari ${totalKali} kali</b></td></tr>
+<tr><td>Sudah Bayar</td><td>${sudah} kali</td></tr>
+<tr><td>Bayar Sekarang</td><td><b>${rp(bayar)}</b></td></tr>
+<tr><td>Sisa Sebelum Bayar</td><td>${rp(x.sisa)}</td></tr>
+<tr><td>Sisa Sesudah Bayar</td><td><b class="${sisaSesudah>0?'red':'green'}">${rp(sisaSesudah)}${sisaSesudah<=0?' • LUNAS 🎉':''}</b></td></tr>
+<tr><td>Cara Bayar</td><td>${x.frekuensi||x.jenis||'-'}</td></tr>
+<tr><td>Jatuh Tempo</td><td>${tgl(x.tempo)}</td></tr></table>`;
+adminUtama.style.display='none';adminListWrap.style.display='none';pengaturan.style.display='none';bayarWrap.style.display='block';window.scrollTo(0,0)}
+function tutupBayar(){bayarWrap.style.display='none';adminListWrap.style.display='block';render()}
+async function konfirmasiBayar(){if(!rowBayar)return;showToast('⏳ Menyimpan pembayaran...');
+await fetch(API,{method:'POST',body:JSON.stringify({action:'bayar',row:rowBayar})});rowBayar=null;await load();selesaiPantau();showToast('✅ Pembayaran tersimpan, balik ke Menu Utama Admin',4000)}
+function unduhMenuStaff(){unduhCSV(dataStaff(),'Data-Nasabah-'+tabStaff)}
+function unduhMenuAdmin(){unduhCSV(dataAdmin(),'Data-Admin-'+tab)}
+function unduhCSV(rows,namaFile){if(!rows.length)return alert('Belum ada data buat diunduh bes');
+let head=['Nomor','Nama','NIK','Alamat KTP','Domisili','Pekerjaan','Tempat Kerja','Penghasilan','Cara Bayar','Pinjaman','Bunga %','Total Bayar','Angsuran','Sisa','Status','Tanggal Pengajuan','Tenor Bulan','Jatuh Tempo','Alasan Ditolak'];
+let esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+let isi=[head.map(esc).join(';')].concat(rows.map(x=>[x.nomor,x.nama,x.nik,x.alamatKtp,x.domisili,x.pekerjaan,x.tempat,x.penghasilan,x.frekuensi||x.jenis,x.pinjam,x.bunga,x.total,x.angsuran,x.sisa,x.status,tgl(x.tanggal),x.bulan,tgl(x.tempo),x.alasan].map(esc).join(';'))).join('\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+isi],{type:'text/csv'}));a.download=namaFile+'.csv';a.click();URL.revokeObjectURL(a.href)}
+function printSurat(row){let x=data.find(d=>d.row==row);if(!x)return;let w=window.open('','_blank');
 w.document.write(`<html><head><title>Surat Perjanjian ${x.nomor}</title><style>body{font-family:Arial;padding:40px;line-height:1.6;color:#111}h1,h2{text-align:center;margin:4px}table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:7px;border-bottom:1px solid #ddd}td:first-child{width:38%;font-weight:bold}.ttd{display:flex;justify-content:space-between;margin-top:60px;text-align:center}.ttd div{width:40%}</style></head><body>
 <h1>NosakBid</h1><h2>SURAT PERJANJIAN PINJAMAN</h2><div style="text-align:center">Nomor: ${x.nomor||'-'} &nbsp;|&nbsp; Tanggal: ${tgl(x.tanggal)}</div><hr>
 <p>Pada hari ini telah dibuat perjanjian pinjaman antara <b>NosakBid</b> selaku pihak pemberi pinjaman, dengan nasabah berikut selaku pihak penerima pinjaman:</p>
-<table>
-<tr><td>Nama Lengkap</td><td>${x.nama}</td></tr>
-<tr><td>No. KTP / NIK</td><td>${x.nik||'-'}</td></tr>
-<tr><td>Alamat KTP</td><td>${x.alamatKtp||'-'}</td></tr>
-<tr><td>Alamat Domisili</td><td>${x.domisili||'-'}</td></tr>
-<tr><td>Pekerjaan</td><td>${x.pekerjaan||'-'} di ${x.tempat||'-'}</td></tr>
-<tr><td>Penghasilan per Bulan</td><td>${rp(x.penghasilan)}</td></tr>
-</table>
+<table><tr><td>Nama Lengkap</td><td>${x.nama}</td></tr><tr><td>No. KTP / NIK</td><td>${x.nik||'-'}</td></tr><tr><td>Alamat KTP</td><td>${x.alamatKtp||'-'}</td></tr><tr><td>Alamat Domisili</td><td>${x.domisili||'-'}</td></tr><tr><td>Pekerjaan</td><td>${x.pekerjaan||'-'} di ${x.tempat||'-'}</td></tr><tr><td>Penghasilan per Bulan</td><td>${rp(x.penghasilan)}</td></tr></table>
 <p>Nasabah menyatakan menerima pinjaman dengan ketentuan sebagai berikut:</p>
-<table>
-<tr><td>Jumlah Pinjaman</td><td>${rp(x.pinjam)}</td></tr>
-<tr><td>Bunga</td><td>${x.bunga||0}%</td></tr>
-<tr><td>Total yang Harus Dibayar</td><td>${rp(x.total)}</td></tr>
-<tr><td>Cara Pembayaran</td><td>${x.frekuensi||'-'}</td></tr>
-<tr><td>Tenor</td><td>${x.bulan||'-'} bulan</td></tr>
-<tr><td>Angsuran</td><td>${rp(x.angsuran)}</td></tr>
-<tr><td>Jatuh Tempo</td><td>${tgl(x.tempo)}</td></tr>
-</table>
-<p>1. Nasabah wajib membayar angsuran tepat waktu sesuai jadwal yang telah disepakati.<br>
-2. Apabila nasabah terlambat membayar, NosakBid berhak melakukan penagihan dan mengenakan ketentuan tambahan sesuai kesepakatan.<br>
-3. Data yang diberikan nasabah adalah benar dan dapat dipertanggungjawabkan.<br>
-4. Perjanjian ini dibuat dengan kesadaran penuh tanpa paksaan dari pihak manapun.</p>
+<table><tr><td>Jumlah Pinjaman</td><td>${rp(x.pinjam)}</td></tr><tr><td>Bunga</td><td>${x.bunga||0}%</td></tr><tr><td>Total yang Harus Dibayar</td><td>${rp(x.total)}</td></tr><tr><td>Cara Pembayaran</td><td>${x.frekuensi||'-'}</td></tr><tr><td>Tenor</td><td>${x.bulan||'-'} bulan</td></tr><tr><td>Angsuran</td><td>${rp(x.angsuran)}</td></tr><tr><td>Jatuh Tempo</td><td>${tgl(x.tempo)}</td></tr></table>
+<p>1. Nasabah wajib membayar angsuran tepat waktu sesuai jadwal yang telah disepakati.<br>2. Apabila nasabah terlambat membayar, NosakBid berhak melakukan penagihan dan mengenakan ketentuan tambahan sesuai kesepakatan.<br>3. Data yang diberikan nasabah adalah benar dan dapat dipertanggungjawabkan.<br>4. Perjanjian ini dibuat dengan kesadaran penuh tanpa paksaan dari pihak manapun.</p>
 <p>Demikian surat perjanjian ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
 <div class="ttd"><div>Pemberi Pinjaman<br><br><br><br>( NosakBid )</div><div>Penerima Pinjaman<br><br><br><br>( ${x.nama} )</div></div>
-<script>window.print()<\/script></body></html>`);
-w.document.close()}
+<script>window.print()<\/script></body></html>`);w.document.close()}
 function preview(){if(!nama.value||nik.value.length!=16||!angka(pinjam.value))return alert('Nama, NIK 16 angka, dan Jumlah Pinjaman wajib bener bes');
 let total=hitung(),per=periode();
 isiPreview.innerHTML=`<table>
-<tr><td>Nama Lengkap</td><td><b>${nama.value}</b></td></tr>
-<tr><td>No. KTP / NIK</td><td>${nik.value}</td></tr>
-<tr><td>Alamat KTP</td><td>${alamatLengkap()}</td></tr>
-<tr><td>Alamat Domisili</td><td>${domisili.value||'-'}</td></tr>
-<tr><td>Pekerjaan</td><td>${pekerjaanFinal()}</td></tr>
-<tr><td>Tempat Kerja / Usaha</td><td>${tempat.value||'-'}</td></tr>
-<tr><td>Penghasilan / Bulan</td><td>${rp(angka(penghasilan.value))}</td></tr>
-<tr><td>Jumlah Pinjaman</td><td><b>${rp(angka(pinjam.value))}</b></td></tr>
-<tr><td>Bunga</td><td>${getBunga()}%</td></tr>
-<tr><td>Total Bayar</td><td><b>${rp(total)}</b></td></tr>
-<tr><td>Cara Bayar</td><td>${frekuensi.value}</td></tr>
-<tr><td>Tenor</td><td>${bulan.value} bulan</td></tr>
-<tr><td>Angsuran</td><td>${rp(total/per)} x ${per} kali</td></tr>
-<tr><td>Tanggal Pengajuan</td><td>${tanggal.value}</td></tr>
-<tr><td>Jatuh Tempo</td><td>${tempo(tanggal.value,bulan.value||1)}</td></tr>
-</table>`;
+<tr><td>Nama Lengkap</td><td><b>${nama.value}</b></td></tr><tr><td>No. KTP / NIK</td><td>${nik.value}</td></tr>
+<tr><td>Alamat KTP</td><td>${alamatLengkap()}</td></tr><tr><td>Alamat Domisili</td><td>${domisili.value||'-'}</td></tr>
+<tr><td>Pekerjaan</td><td>${pekerjaanFinal()}</td></tr><tr><td>Tempat Kerja / Usaha</td><td>${tempat.value||'-'}</td></tr>
+<tr><td>Penghasilan / Bulan</td><td>${rp(angka(penghasilan.value))}</td></tr><tr><td>Jumlah Pinjaman</td><td><b>${rp(angka(pinjam.value))}</b></td></tr>
+<tr><td>Bunga</td><td>${getBunga()}%</td></tr><tr><td>Total Bayar</td><td><b>${rp(total)}</b></td></tr>
+<tr><td>Cara Bayar</td><td>${frekuensi.value}</td></tr><tr><td>Tenor</td><td>${bulan.value} bulan</td></tr>
+<tr><td>Angsuran</td><td>${rp(total/per)} x ${per} kali</td></tr><tr><td>Tanggal Pengajuan</td><td>${tanggal.value}</td></tr>
+<tr><td>Jatuh Tempo</td><td>${tempo(tanggal.value,bulan.value||1)}</td></tr></table>`;
 formStaff.style.display='none';previewStaff.style.display='block';window.scrollTo(0,0)}
-function kirim(){
-let total=hitung(),per=periode();
+function kirim(){let total=hitung(),per=periode();
 let body={action:'tambah',nama:nama.value,nik:nik.value,fotoKtp:'',fotoNasabah:'',alamatKtp:alamatLengkap(),domisili:domisili.value,pekerjaan:pekerjaanFinal(),tempat:tempat.value,penghasilan:angka(penghasilan.value),jenis:frekuensi.value,frekuensi:frekuensi.value,pinjam:angka(pinjam.value),bunga:getBunga(),total:total,angsuran:Math.round(total/per),tanggal:tanggal.value,bulan:+bulan.value||1,tempo:tempo(tanggal.value,bulan.value||1),ttd:''};
-tutupForm();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
+kembaliMenuStaff();showToast('⏳ Mengirim pengajuan... jangan tutup dulu ya');
 fetch(API,{method:'POST',body:JSON.stringify(body)})
-.then(()=>{showToast('✅ Pengajuan terkirim',4000);load()})
-.catch(()=>showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000));
-}
+.then(()=>{showToast('✅ Pengajuan terkirim, balik ke Menu Awal',4000);load()})
+.catch(()=>showToast('❌ Gagal terkirim, cek sinyal terus coba lagi',6000))}
 tanggal.value=new Date().toISOString().slice(0,10);hitung();load();
 </script></body></html>
